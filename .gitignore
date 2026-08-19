@@ -1,0 +1,35 @@
+# 빌드 임시 폴더
+.build/
+
+# 배포 산출물 — `python3 tools/build-plugin` 이 언제든 재생성한다.
+# 배포본 자체는 별도 저장소(planning-kit-plugin)가 단일 진실이라 여기 두면 사본이 된다.
+dist/
+
+# Obsidian 에디터 UI 상태 — 세션마다 바뀌고 사람마다 다르다.
+# 볼트 노트(obsidian/**.md)는 커밋한다.
+obsidian/.obsidian/workspace.json
+
+# macOS
+.DS_Store
+
+# 에디터·OS
+.vscode/
+.idea/
+*.swp
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment / secrets (.example 만 커밋)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# 로그
+*.log

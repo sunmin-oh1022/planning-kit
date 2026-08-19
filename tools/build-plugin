@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""build-plugin — planning-kit 저장소에서 Cowork 플러그인(.plugin) 생성
+
+단일 소스 원칙: 킷(core/packs/tools)과 플러그인 소스(plugin/)는 이 저장소에만 존재하고,
+배포물은 이 스크립트가 조립한다. 배포물을 직접 수정하지 않는다.
+
+사용법:
+  python3 tools/build-plugin            # dist/planning-kit.plugin 생성
+  python3 tools/build-plugin --check    # 조립·검증만, zip 생략
+"""
+import json
+import shutil
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+PLUGIN_SRC = REPO / "plugin"
+BUILD = Path(tempfile.gettempdir()) / "planning-kit-build" / "planning-kit"
+DIST = REPO / "dist"
+
+KIT_PAYLOAD = [
+    ("core", "kit/core"),
+    ("packs", "kit/packs"),
+    ("tools/kit-install", "kit/tools/kit-install"),
+    ("VERSION", "kit/VERSION"),          # 킷 버전 단일 소스 — kit-install 이 KIT_ROOT/VERSION 으로 읽는다
+]
+
+EXCLUDE = {".DS_Store", "__pycache__", ".build", "dist"}
+
+
+def copytree(src: Path, dst: Path):
+    if src.is_file():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        return
+    for p in src.rglob("*"):
+        if any(part in EXCLUDE for part in p.parts):
+            continue
+        rel = p.relative_to(src)
+        target = dst / rel
+        if p.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, target)
+
+
+def validate(build: Path) -> list:
+    errors = []
+    manifest = build / ".claude-plugin" / "plugin.json"
+    if not manifest.is_file():
+        errors.append("plugin.json 없음")
+    else:
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            name = data.get("name", "")
+            if not name:
+                errors.append("plugin.json에 name 없음")
+            elif not all(c.islower() or c.isdigit() or c == "-" for c in name):
+                errors.append(f"name이 kebab-case 아님: {name}")
+        except json.JSONDecodeError as e:
+            errors.append(f"plugin.json 파싱 실패: {e}")
+    skills = build / "skills"
+    if not skills.is_dir() or not list(skills.iterdir()):
+        errors.append("skills/ 비어 있음")
+    else:
+        for d in skills.iterdir():
+            if d.is_dir() and not (d / "SKILL.md").is_file():
+                errors.append(f"skills/{d.name}/SKILL.md 없음")
+    for src, dst in KIT_PAYLOAD:
+        if not (build / dst).exists():
+            errors.append(f"페이로드 누락: {dst}")
+    vf = build / "kit/VERSION"
+    if not vf.is_file():
+        errors.append("kit/VERSION 없음 — kit-install 이 버전을 못 읽는다")
+    elif manifest.is_file():
+        try:
+            if json.loads(manifest.read_text(encoding="utf-8")).get("version") != vf.read_text(encoding="utf-8").strip():
+                errors.append("kit/VERSION 과 plugin.json version 불일치")
+        except json.JSONDecodeError:
+            pass
+    ki = build / "kit/tools/kit-install"
+    if ki.is_file() and "def " not in ki.read_text(encoding="utf-8", errors="ignore"):
+        errors.append("kit-install 내용 이상")
+    return errors
+
+
+def sync_version() -> str:
+    """버전 단일 소스 = <repo>/VERSION. plugin.json 이 다르면 VERSION 기준으로 맞춘다.
+    (버전을 올릴 곳을 하나로 고정 — 두 곳을 손으로 맞추면 반드시 어긋난다)"""
+    vf = REPO / "VERSION"
+    if not vf.is_file():
+        print("✗ VERSION 파일 없음 — 킷 버전 단일 소스가 필요합니다", file=sys.stderr)
+        sys.exit(1)
+    ver = vf.read_text(encoding="utf-8").strip()
+    mf = PLUGIN_SRC / ".claude-plugin" / "plugin.json"
+    data = json.loads(mf.read_text(encoding="utf-8"))
+    if data.get("version") != ver:
+        old = data.get("version")
+        data["version"] = ver
+        mf.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"  plugin.json version 동기화: {old} → {ver}")
+    return ver
+
+
+def main():
+    check_only = "--check" in sys.argv
+    ver = sync_version()
+
+    if BUILD.exists():
+        shutil.rmtree(BUILD)
+    BUILD.mkdir(parents=True)
+
+    copytree(PLUGIN_SRC, BUILD)
+    for src, dst in KIT_PAYLOAD:
+        copytree(REPO / src, BUILD / dst)
+
+    errors = validate(BUILD)
+    if errors:
+        print("✗ 검증 실패:")
+        for e in errors:
+            print(f"  - {e}")
+        sys.exit(1)
+
+    n_files = sum(1 for p in BUILD.rglob("*") if p.is_file())
+    print(f"✓ 조립 완료: {n_files}개 파일 (v{ver})")
+
+    if check_only:
+        return
+
+    DIST.mkdir(exist_ok=True)
+    out = DIST / "planning-kit.plugin"
+    if out.exists():
+        out.unlink()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
+        for p in sorted(BUILD.rglob("*")):
+            if p.is_file():
+                zf.write(p, p.relative_to(BUILD))
+    size_kb = out.stat().st_size / 1024
+    print(f"✓ 패키징 완료: {out.relative_to(REPO)} ({size_kb:.0f} KB)")
+
+
+if __name__ == "__main__":
+    main()

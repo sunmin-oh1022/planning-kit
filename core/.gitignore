@@ -1,0 +1,59 @@
+# starterkit 테스트용 임시 폴더 — 실제 프로젝트는 starterkit 밖으로 옮긴다
+_test/
+
+# macOS
+.DS_Store
+
+# 에디터·OS
+.vscode/
+.idea/
+*.swp
+*~
+
+# Python (scripts/sync_confluence.py 용 venv)
+__pycache__/
+*.py[cod]
+.venv/
+.venv-confluence/
+venv/
+
+# Confluence sync dry-run 산출물
+_dryrun_confluence/
+
+# Environment / secrets — .env.confluence.local 등 (.example 만 커밋)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# 로그
+*.log
+
+# 프로젝트별 작업 일지 — 로컬에만 두고 공유하지 않는다 (킷 메커니즘이 아니라 기록물)
+#   HISTORY.md 는 제외 대상이 아니다(v0.6.0 전환) — 버전별 변경 이력은 개발·신규 합류자도
+#   알아야 하는 사실이고, 커밋하지 않으면 같은 저장소를 받은 사람이 '언제 무엇이 바뀌었나'를
+#   볼 방법이 사라진다. DEVLOG(일자별 작업)·SHARE(외부 공지)는 개인 기록이라 그대로 제외.
+DEVLOG.md
+SHARE.md
+
+# UX 검토 개인 로그 — 공유하지 않는 개인 기록물 (ux-review 스킬 산출)
+docs/UX-REVIEW.md
+
+# 토큰 사용량 리포트 — scripts/ 가 매일 자동 생성하는 기록물 (로컬 전용)
+token-usage.md
+token-usage-combined.md
+
+# 기획 진행 기록 — 기계가 매 세션 쓰는 JSON. 두 사람이 같은 레포에서 기획하면 충돌한다.
+# 단, kit.json 은 예외: '관측'이 아니라 '이 프로젝트가 어떤 킷·팩으로 세팅됐는지'라는 사실이고
+# (package.json 에 가깝다), 커밋하지 않으면 레포를 받은 다른 사람이 전부 폴백 판정으로 떨어진다.
+# ⚠️ 반드시 `.planning/*` 로 쓴다. `.planning/` (디렉터리 통째 제외)로 쓰면
+#    git 이 디렉터리 자체를 배제해 하위 파일을 되살릴 수 없어 아래 예외가 무효가 된다.
+#    (부정 패턴(!)은 무시 패턴 뒤에 와야 한다는 순서 규칙도 함께 지킨다)
+.planning/*
+!.planning/kit.json
+
+# PACK-SLOT:bottom — 팩 설치 시 여기 아래에 팩별 gitignore 항목이 추가됨
+# ⚠️ 이 아래에 .planning 관련 규칙을 추가하지 말 것 — gitignore 는 나중 규칙이 이기므로
+#    위의 `!.planning/kit.json` 예외가 조용히 무효화된다.
+

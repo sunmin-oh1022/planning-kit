@@ -1,0 +1,74 @@
+# DEVLOG — planning-kit 개발 일지
+
+> 이 저장소(킷 자체)의 작업 일지. **배포 페이로드가 아니다** — 프로젝트에 설치되는 빈 템플릿은 `core/DEVLOG.md`.
+> v0.6.0 이전에는 이 내용이 `core/DEVLOG.md` 에 있어 신규 프로젝트에 그대로 복사되고 있었다(2026-08-19 분리).
+
+> 내부·일자별 일지. 버전 확정 변경은 `HISTORY.md`, 외부 공유는 `SHARE.md`. (역할 지도: `rules/methodology/README.md`)
+
+## 2026-08-19 — v0.6.0
+
+### 한 일
+- **요구사항 분석 → 도메인별 기능 목록 경로 신설.** `requirements-intake` 산출 4가지 → 5가지(⑤ 도메인별 기능 목록, 절차 6단계 신설). FEAT 양식을 화면 단위 → **도메인 → 기능 그룹 2단**으로 재편(초안 모드: 화면 칸 `(미정)` / 확정 모드: SCR ID). `templates.md` ③⁺ 개정, `check-docs.sh` FEAT 가드에 도메인 분할 참조 해석 + 근거 REQ 없는 기능 행 검출 추가.
+- **docs 역할 중복 실측 후 1단계 정리.** `core/docs` 17개 + 루트 기록물 6개 + 팩 6종 전수 확인 → 중복 7건 발견. 그중 1·3·4(비기능·범위·KPI)와 일정을 정리했다.
+  - `docs/SCHEDULE.md` 신설 — **절대 일자의 단일 진실**. 마일스톤 키는 REQ·INDEX 의 `milestone` 값을 그대로 써서 새 ID 체계를 만들지 않았다.
+  - PRD 비기능 표 제거 → REQ 일원화. `_labels.md` 가 **ID 없는 PRD 쪽**을 수치 출처로 지목하던 것을 REQ 로 정정(진실 주장 3곳 → 1곳).
+  - ROADMAP 을 순수 진척판으로 — 목표 일자·Out of scope/Backlog 표·KPI 목표 칸·parking lot 제거. 고유 역할은 **진척 판정·의존/블로커·리스크** 셋만.
+  - `check-docs.sh` 에 **일정 누출 검사**(warn) 추가. 실측: 운영 프로젝트 34곳 검출, 빈 양식 오탐 0.
+- **⚠️ 배포 사고 2건 수정.**
+  - `core/DEVLOG.md` 에 킷 저자 기록(2026-06~07)이 담긴 채 배포돼, 세팅하는 모든 프로젝트가 남의 일지를 받고 있었다. 저자 기록을 저장소 루트(이 파일)로 분리하고 core 는 빈 템플릿으로 복원.
+  - **더 큰 것 — `kit-install core` 가 기존 프로젝트의 `docs/` 를 통째로 덮어쓰고 있었다.** GlocalAICenter 에 그대로 돌렸다면 요건 223줄·회의록 16건·검토 277줄이 사라진다. 사용자 내용(`docs/`·`ROADMAP`·`CLAUDE`·기록물·`.gitignore`) 보존 / 킷 메커니즘(`rules/`·`scripts/`)만 갱신하도록 정책 분리. 예시 파일(`SCR-001`·`FLOW-001`)은 같은 폴더에 실물이 있으면 넣지 않는다.
+- `kit-install migrate <project-dir>` 신설 — 0.5.x → 0.6 전환에서 고칠 곳을 파일·줄 단위로 찾는 **읽기 전용** 진단. 흩어진 오픈 일자를 SCHEDULE 초안 후보로 모아 준다.
+- `HISTORY.md` 를 커밋 대상으로 전환(gitignore 해제 + 골격 필수 편입).
+
+### 결정
+- **날짜 단일화에 새 ID 체계를 만들지 않았다.** `milestone` 필드(`mvp`·`v1.0`)가 이미 REQ·INDEX 에 있어 그것을 키로 재사용. 새 prefix 를 도입하면 indexing.md 의 네임스페이스 규칙과 충돌하고 마이그레이션 비용만 늘어난다.
+- **일정 누출 검사는 fail 이 아니라 warn.** 운영 프로젝트에서 34곳이 잡히는데 fail 로 두면 기존 프로젝트가 한 번에 red 가 되어 검사 자체를 꺼 버리게 된다. 전환은 점진적으로.
+- **`schedule-sync` 스킬을 만들지 않기로.** "오픈일 바뀌었어 → 한 행 수정"은 스킬을 부를 일이 아니고, 정말 필요한 건 '다른 곳에 날짜가 새었나'의 상시 확인인데 그건 check-docs 검사가 한다. 스킬 하나를 아꼈다.
+- **`migrate` 는 탐지만 하고 고치지 않는다.** 채워 넣은 내용의 판단은 사람 몫(`rules/behavior.md` — 사람=판단 / AI=탐지). 몇 번 돌려도 안전하도록 읽기 전용.
+- **docs 3버킷은 2분류가 아니라 3분류.** 사용자 요청은 사업관리/서비스기획설계 2분류였으나 그러면 `REVIEW.md` 가 갈 곳이 없다. 실제로 갈리는 기준은 문서 성격이 아니라 **커밋 정책**이고 그건 셋이다.
+
+### 검증
+- 운영 프로젝트(GlocalAICenter) **복사본**으로 업그레이드 안전성 확인 — 58개 파일 전수 `cmp`, 변경 0건.
+- core + 팩 3종 설치 후 `check-docs.sh` **ALL GREEN**. core 단독의 ✗ 13건은 전부 팩 제공 파일로 기존 동작(회귀 아님).
+- 일정 누출 검사: 운영 프로젝트 34곳 검출 / 빈 양식 오탐 0. `migrate` 는 예측했던 낡음(`PRD.md:11` 배경 칸 `2026.8 개소식` — 마일스톤 칸만 갱신되고 배경 칸은 안 됨)을 실제로 잡아냈다.
+
+### 다음 할 일 (승인됐으나 이번에 하지 않은 것)
+> 2026-08-19 제안에서 **1단계만 실행**하기로 결정. 아래는 승인 대기가 아니라 **시점 대기**다.
+
+1. **GlocalAICenter 에 v0.6.0 적용** — 원본에 쓰는 작업이라 안전핀 커밋 후 진행.
+   ```
+   python3 tools/kit-install migrate <프로젝트>   # 진단 (읽기 전용)
+   python3 tools/kit-install core    <프로젝트>   # 안전 업그레이드
+   ```
+   진단이 짚은 할 일 9건(PRD 비기능 표·ROADMAP 목표 일자/범위표/KPI/parking lot·라벨 출처·일정 누출 34곳)을 사람이 판단해 적용.
+2. **2단계 — docs 3버킷 폴더 이동.** `docs/spec/`(개발 핸드오프·커밋 필수) · `docs/pm/`(사업관리·커밋하되 핸드오프 아님) · `docs/_log/`(검토 기록·gitignore).
+   - 비용 실측: `docs/` 경로 하드코딩 **230건 / 30개 파일** (check-docs.sh 49 · core/README 22 · CLAUDE.md 13 · requirements-intake 11 · spec-verify-loop.js 10 · intent-capture 10 · decision-log/pack.yaml 9 · 나머지 106).
+   - 팩 5종 `pack.yaml` 의 `dst` 경로 동반 변경 + 기존 프로젝트 마이그레이션 스크립트 필요.
+   - ⚠️ **폴더 이름을 새로 발명하지 말 것.** `glocal-ai-docs` 에 이미 조직 SI 산출물 표준(`0_검토(RE)` `1_관리(MG)` `2_분석(AN)` `3_설계(DE)` `4_구현(IM)` `5_내부검증(VE)` `6_오픈준비(OR)`)이 있다. MG=사업관리, AN·DE=설계로 대응되므로 그 관례에 맞추는 안을 먼저 검토한다.
+3. **3단계 — `handoff-commit` 스킬 신설.** `docs/spec/` 만 diff 로 읽고 변경 REQ·SCR·FEAT ID 를 추출해 커밋 메시지·핸드오프 지시문 생성. `pm/` 은 파일명만, `_log/` 는 무시. **토큰 절감은 여기서 실제로 생긴다** — 폴더만 나눠서는 줄지 않는다.
+   - 함께: `planning-coach` 상태 수집 버킷 분리(`_log/` 미열람), `planning-start` 3버킷 세팅, `check-docs.sh` 버킷 위반 검사.
+4. **남은 중복 2건** (1단계 범위 밖으로 둔 것)
+   - 결정(decision)이 물리적으로 4곳에 흩어짐 — 규칙은 정리됐고 **2단계 폴더 이동으로 해소**된다.
+   - 진입 문서 4종(`CLAUDE`·`README`·`SETUP`·`사용설명서`) 역할 중복 — 2026-06-24 에 한 번 정리했으나 재발 감시 기계 검사가 없다. 3단계 후보.
+
+## 2026-07-14
+- 제품명 **ReleaseKit/릴리스킷/Release Skills → servicekit** 일괄 전환(추적 코드·문서 전체). README·SETUP·사용설명서 헤더, 원페이저(파일명 `releasekit-onepager.html`→`servicekit-onepager.html` 포함), 토큰 스크립트 표시명(RS→SK). gitignore 파일은 제외.
+- 결정: 토큰 스크립트의 세션 경로 `-Claude-releasekit` 은 **지우지 않고 `-servicekit` 과 두 경로 합산**으로 보강 — 폴더 개명으로 옛 세션 기록이 옛 경로에 남아 있어, 바꾸면 이력이 끊기기 때문(uuid 중복 제거로 겹침 안전). PDF `starterkit vs releasekit.pdf` 는 시점 비교 아티팩트라 파일명 보존. 두 스크립트 실행해 옛(06-23~24)+신규(07-13~14) 세션 합산 확인.
+- 다음 할 일: github.com/sunmin-oh1022/servicekit 로 커밋(이번 세션 미커밋) · 원페이저 UX 리뷰 개선안(숫자 '5' 충돌·진입점·'3종/4종' 명시) 반영.
+
+## 2026-07-13
+- 외부 `norman-ux` 스킬을 `ux-review` 로 이름 바꿔 `.claude/skills/` 에 머지 — Norman을 "이론 #1"로 보존하고 SKILL.md는 이론 중립 방법론으로, references/는 이론 라이브러리(`norman-*` 접두사 + `_index.md`)로 재편. 배포 부산물(.zip/.plugin/.DS_Store) 제외, 권한 600→644 정상화. 원본 폴더 삭제.
+- 결정: 스킬 이름을 이론가(norman) 대신 도메인(`ux-review`)으로 잡음 — UX 이론을 계속 추가해도 스킬명·트리거·rules/ux 경계가 안 바뀌게(체크리스트는 이론가별이 아니라 UX 차원별이라 새 이론은 인용만 덧붙음). rules/ux 가 참조만 하고 비어 있던 `ux-flow-review` 자리를 이 스킬 리뷰 모드(개념 층+플로우 층)로 연결(참조 4곳 치환).
+- `ux-review` 로 `releasekit-onepager.html`(신규자 안내용) 리뷰 → 개인용 `docs/UX-REVIEW.md` 신설·gitignore 격리(공유 금지). 적용 권장: 숫자 '5' 충돌 해소·진입점 한 줄·'3종/4종' 이름 명시.
+- 다음 할 일: 제품명 **ReleaseKit → servicekit** 일괄 변경(범위 확정 후) · 원페이저 리뷰 개선안 반영 · 이번 머지 커밋.
+
+## 2026-06-24
+- `spec-verify-loop` 검증 루프 신설 — 도메인/버전 사이클 후 멀티에이전트 교차검증(기계검증+7축 병렬 탐지+적대적 환각 제거→docs/REVIEW.md 누적). Workflow(`.claude/workflows/spec-verify-loop.js`) + 스킬 + AGENTS/methodology/check-docs.sh 등록.
+- 결정: 보완은 **탐지·제안만, docs 자동수정 없음**(releasekit "사람=판단/AI=탐지" 경계 준수). 빌드 중 args가 JSON 문자열로 오는 케이스 발견 → 방어 파싱 추가.
+- 스모크 테스트(USER, normal): 실제 결함 1건 확정(POL-001이 glossary 닉네임 2–12자 복제 = 단일 진실 위반) → REVIEW.md 기록.
+- 다음 할 일: POL-001 단일 진실 위반 수정(범위는 glossary만 보유). 필요 시 🟢 경미 항목 자동 보정 루프로 확장 검토.
+- 진입 문서 4종(AGENTS·README·SETUP·사용설명서) 역할 중복 정리 — 단일 진실 배정: Phase 0 빠른 시작=README, 스킬 목록·트리거=AGENTS. SETUP §1은 README로 위임하며 README↔SETUP 순환 참조 제거, SETUP §4 스킬 표(spec-verify-loop 누락 상태)를 AGENTS 가리키는 한 줄로 교체. 사용설명서의 끊긴 참조 `releasekit_workprocess.html`(실존 안 함) 삭제. check-docs.sh ALL GREEN 유지.
+
+## YYYY-MM-DD
+- 환경 셋업 체크리스트 완료 (Phase 0)
+- (작업 내용 / 결정 / 다음 할 일)
