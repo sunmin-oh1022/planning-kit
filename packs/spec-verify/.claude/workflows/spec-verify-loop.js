@@ -207,7 +207,20 @@ if (machineGate && machineGate.pass && confirmed.length === 0) verdict = 'GREEN'
 else if (reds > 0) verdict = `사람 결정 필요 ${reds}건` + (ylws + grns ? ` (+보강 ${ylws}·경미 ${grns})` : '')
 else verdict = `보강 ${ylws}·경미 ${grns}건` + (machineGate && !machineGate.pass ? ' + 기계검증 FAIL' : '')
 
-log(`검증 완료 — 게이트: ${verdict} / 확정 ${confirmed.length}건, 환각 제거 ${dropped.length}건`)
+// 처리 권한별로 갈라서 넘긴다 (rules/methodology/README.md '검토 결과를 누가 처리하나').
+// 한 회차에 사람이 판단할 수 있는 🔴 은 5건까지 — 나머지는 다음 회차로 미룬다.
+// 20건을 한꺼번에 올리면 판단의 질이 떨어지거나 아예 미뤄진다.
+const RED_CAP = 5
+const redsAll = confirmed.filter((c) => c.severity === '🔴')
+const forDecision = redsAll.slice(0, RED_CAP)
+const deferred = redsAll.slice(RED_CAP)
+const forApproval = confirmed.filter((c) => c.severity === '🟡')   // 패치 초안 → 한 번에 승인
+const forAutoFix = confirmed.filter((c) => c.severity === '🟢')    // 허용 목록 대조 후 직접 수정
+
+log(
+  `검증 완료 — 게이트: ${verdict} / 확정 ${confirmed.length}건, 환각 제거 ${dropped.length}건` +
+    ` / 판단 ${forDecision.length}건(이월 ${deferred.length}) · 승인 ${forApproval.length}건 · 자동 ${forAutoFix.length}건`
+)
 
 return {
   domain,
@@ -216,7 +229,16 @@ return {
   thoroughness,
   machineGate,
   verdict,
-  summary: { red: reds, yellow: ylws, green: grns, confirmed: confirmed.length, dropped: dropped.length },
+  summary: {
+    red: reds, yellow: ylws, green: grns,
+    confirmed: confirmed.length, dropped: dropped.length,
+    forDecision: forDecision.length, deferred: deferred.length,
+  },
+  // 처리 권한별 묶음 — 소비하는 스킬은 이 세 묶음만 보면 된다
+  forDecision,   // 🔴 이번 회차에 사람이 판단할 것 (최대 5)
+  deferred,      // 🔴 다음 회차로 넘길 것 (열린 지적 표에 유지)
+  forApproval,   // 🟡 패치 초안 → 한 번에 승인
+  forAutoFix,    // 🟢 허용 목록 안이면 직접 수정 후 목록 보고
   confirmed,
   dropped,
 }

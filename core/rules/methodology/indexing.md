@@ -82,6 +82,8 @@ draft → reviewed → approved → implementing → done
                                           ↘ deprecated (어느 단계에서든)
 ```
 - `draft` → `reviewed`: 셀프 검토 프롬프트 통과(methodology/README.md Phase 2)
+- `reviewed` → `approved`: **승인 게이트 통과**(methodology/README.md '승인 게이트' — G1 요건 / G2 화면).
+  전이는 사람의 명시적 '네' 로만 일어난다. 검증 통과 = 승인이 아니다.
 - `approved` → `implementing`: 핸드오프(Phase 3) 시점
 - `done`: TC 모두 통과 + DEVLOG 기록
 - `deprecated`: ID 는 남기되 본문에 후속 ID 명시 (`→ REQ-AUTH-0099 로 대체, 2026-05-01`)

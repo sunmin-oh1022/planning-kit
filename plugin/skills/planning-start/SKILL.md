@@ -47,11 +47,14 @@ metadata:
 인터뷰 결과로 확정된 구성을 bash로 설치한다:
 
 ```bash
-python3 <kit>/tools/kit-install core <project-dir>
+python3 <kit>/tools/kit-install core <project-dir> --track <lite|standard|large> [--code]
 python3 <kit>/tools/kit-install pack <선택된-pack> <project-dir>   # 선택된 것마다
 python3 <kit>/tools/kit-install doctor <project-dir>
 ```
 
+- **트랙은 Q2 답에서 나온다** (가이드의 트랙 표). 사용자에게 "트랙"이라는 말을 쓰지 않는다 —
+  물어봤던 상황에 맞게 문서 세트를 정한 것뿐이다.
+- `--code` 는 이 저장소에 코드도 두는 프로젝트일 때만. 기본은 붙이지 않는다.
 - doctor 결과가 GREEN이 아니면 사용자에게 보고하기 전에 원인을 파악해 해결을 시도한다.
 - 설치 로그·명령·경로는 사용자에게 보여주지 않는다.
 

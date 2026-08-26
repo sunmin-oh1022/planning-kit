@@ -2,8 +2,10 @@
 """kit-install — planning-kit 설치·팩 관리 CLI
 
 사용법:
-  kit-install core <project-dir>
+  kit-install core <project-dir> [--track lite|standard|large] [--code]
       core 골격을 프로젝트에 복사 (신규 세팅 · 기존 프로젝트 업그레이드 공용)
+      --track 은 신규 세팅에만 적용된다. lite 는 작은 건용으로 IA·페르소나·플로우 등을 깔지 않는다.
+      --code 는 저장소에 코드가 있을 때만 — 없으면 코드 레이어 규칙 3종을 깔지 않는다(죽은 자산 방지).
       기존 파일 중 사용자 내용(docs/ · ROADMAP · CLAUDE · DEVLOG/HISTORY/SHARE · .gitignore)은
       덮어쓰지 않고 보존한다. 규칙·스크립트·안내 문서만 갱신된다.
 
@@ -16,12 +18,18 @@
   kit-install migrate <project-dir>
       0.5.x → 0.6 구조 전환에서 고칠 곳을 찾아 보여준다 (읽기 전용 — 파일을 고치지 않는다)
 
+  kit-install uninstall <pack-name> <project-dir>
+      팩 제거 (files 삭제 + 슬롯 블록 제거 + JSON 병합분 되돌리기)
+      기록물(docs/ 아래 — DECISIONS·REVIEW·회의록 등)은 남긴다. --purge 로만 함께 지운다.
+
   kit-install doctor <project-dir>
       프로젝트에 설치된 팩 상태·정합성 진단
 
 의존: PyYAML (없으면 최소 파서로 대체 — 아래 tinyyaml)
 """
 import argparse
+import datetime
+import hashlib
 import json
 import os
 import re
@@ -50,7 +58,20 @@ def kit_version():
     return v or None
 
 
-def _write_kit_manifest(dst: Path, add_pack: str = None):
+def _read_manifest(dst: Path) -> dict:
+    """프로젝트에 기록된 구성(.planning/kit.json). 없거나 깨졌으면 빈 dict."""
+    f = dst / PLANNING_DIR / KIT_MANIFEST
+    if not f.is_file():
+        return {}
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
+def _write_kit_manifest(dst: Path, add_pack: str = None, track: str = None,
+                        code_layer: bool = None, baselines: dict = None):
     """<project>/.planning/kit.json 을 생성/갱신한다.
     - 각 명령이 **자기 작업을 성공적으로 끝낸 뒤에만** 호출한다(부분 성공도 사실대로 남는다).
     - packs 는 누적. core 는 넣지 않는다(선택 팩 목록만 — Studio 가 필요하면 보완).
@@ -63,14 +84,28 @@ def _write_kit_manifest(dst: Path, add_pack: str = None):
     d = dst / PLANNING_DIR
     d.mkdir(parents=True, exist_ok=True)
     f = d / KIT_MANIFEST
-    data = {"kitVersion": ver, "installedAt": None, "packs": []}
+    data = {"kitVersion": ver, "installedAt": None, "packs": [], "track": "standard",
+            "codeLayer": False, "baselines": {}}
     if f.is_file():
         try:
             old = json.loads(f.read_text(encoding="utf-8"))
             if isinstance(old.get("packs"), list):
                 data["packs"] = [p for p in old["packs"] if isinstance(p, str)]
+            if isinstance(old.get("track"), str):
+                data["track"] = old["track"]
+            if isinstance(old.get("codeLayer"), bool):
+                data["codeLayer"] = old["codeLayer"]
+            if isinstance(old.get("baselines"), dict):
+                data["baselines"] = {k: v for k, v in old["baselines"].items()
+                                     if isinstance(k, str) and isinstance(v, str)}
         except (json.JSONDecodeError, OSError):
             print(f"  ⚠️  기존 {PLANNING_DIR}/{KIT_MANIFEST} 를 읽지 못해 새로 씁니다(이전 팩 목록 유실 가능)")
+    if track:
+        data["track"] = track
+    if code_layer is not None:
+        data["codeLayer"] = code_layer
+    if baselines:
+        data["baselines"].update(baselines)
     if add_pack and add_pack not in data["packs"]:
         data["packs"].append(add_pack)
     data["packs"].sort()
@@ -185,6 +220,115 @@ def _is_user_content(rel: str) -> bool:
     return rel in PRESERVE_FILES or rel.startswith(PRESERVE_PREFIXES)
 
 
+# ---------- 프로젝트가 고쳐 쓴 킷 파일을 지킨다 ----------
+# 킷 메커니즘(rules/ · scripts/ · 안내 문서)은 업그레이드에서 갱신돼야 한다. 그런데 프로젝트가
+# 그 파일을 고쳐 쓰는 일이 실제로 일어난다 — 검사 스크립트에 그 프로젝트만의 검사를 덧붙이거나,
+# 규칙에 도메인 사정을 적어 넣거나. 종전에는 그걸 **말없이 덮었다**. 586줄까지 자란 검사
+# 스크립트가 업그레이드 한 번에 사라질 수 있었고, 사라진 것을 알아챌 방법도 없었다.
+#
+# 그래서 설치할 때마다 **우리가 써 넣은 내용의 지문**을 .planning/kit.json 의 baselines 에 남긴다.
+# 다음 업그레이드에서 디스크의 파일이 그 지문과 다르면 = 프로젝트가 고친 것이다. 그때는 덮지 않고
+# 새 킷 버전을 `<파일>.kit-new` 로 옆에 두고 보고한다. 합치는 건 판단이라 사람 몫이다.
+#
+# 기준선이 아직 없는 프로젝트(이 기능 이전에 설치됨)는 **고쳤는지 알 수 없다.** 알 수 없을 때
+# 덮는 것은 최악이므로 건드리지 않고 목록만 보고한다. 손댄 적이 없다면 `--adopt` 한 번으로
+# 킷 것에 맞춘다 — 이때도 달라진 파일은 먼저 사본을 뜬다.
+def _digest(p: Path) -> str:
+    try:
+        return hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+    except OSError:
+        return ""
+
+
+class Placer:
+    """킷 파일을 놓되, 프로젝트가 고친 것을 덮지 않는다."""
+
+    def __init__(self, dst: Path, adopt: bool = False):
+        self.dst = dst
+        self.adopt = adopt
+        self.recorded = dict(_read_manifest(dst).get("baselines") or {})
+        self.baselines = {}
+        self.conflicts = []      # 프로젝트가 고쳤고 킷도 바뀜 → .kit-new 로 보류
+        self.unknown = []        # 기준선이 없어 판정 불가
+        self.backups = []
+        self.backup_dir = None
+
+    def _copy(self, src_f: Path, target: Path):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_f, target)
+
+    def _backup(self, target: Path, rel: str):
+        if self.backup_dir is None:
+            ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+            self.backup_dir = self.dst / PLANNING_DIR / "kit-backup" / ts
+        b = self.backup_dir / rel
+        b.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(target, b)
+        self.backups.append(rel)
+
+    def place(self, src_f: Path, target: Path, rel: str, track: bool = True) -> str:
+        """'new' | 'updated' | 'same' | 'kept' | 'conflict' 중 하나를 돌려준다.
+
+        track=False 는 **사용자가 채우는 파일**(docs/·CLAUDE.md·ROADMAP.md …)이다.
+        그런 파일은 고쳐지는 게 정상이라 기준선을 남기지 않는다 — 남기면 다음 진단에서
+        "프로젝트가 고친 킷 파일"로 잡혀, 진짜 봐야 할 충돌이 잡음에 묻힌다."""
+        new_d = _digest(src_f)
+        if not target.exists():
+            self._copy(src_f, target)
+            if track:
+                self.baselines[rel] = new_d
+            return "new"
+
+        cur_d = _digest(target)
+        if cur_d == new_d:                    # 이미 같은 내용 — 기준선만 최신화
+            self.baselines[rel] = new_d
+            return "same"
+
+        if self.adopt:                        # 사람이 "손댄 적 없다"고 선언했다 — 사본 뜨고 맞춘다
+            self._backup(target, rel)
+            self._copy(src_f, target)
+            self.baselines[rel] = new_d
+            return "updated"
+
+        base = self.recorded.get(rel)
+        if base is None:
+            self.unknown.append(rel)
+            return "conflict"
+        if cur_d == base:                     # 프로젝트가 손대지 않았다 — 안전한 갱신
+            self._copy(src_f, target)
+            self.baselines[rel] = new_d
+            return "updated"
+        if base == new_d:                     # 킷 쪽은 그대로, 프로젝트만 고쳤다 — 조용히 보존
+            return "kept"
+
+        stash = target.with_name(target.name + ".kit-new")
+        self._copy(src_f, stash)
+        self.conflicts.append(rel)
+        return "conflict"
+
+    def report(self):
+        if self.backups:
+            head = ", ".join(self.backups[:4])
+            more = f" 외 {len(self.backups) - 4}개" if len(self.backups) > 4 else ""
+            print(f"  사본 {len(self.backups)}개 → {self.backup_dir.relative_to(self.dst)}  ({head}{more})")
+        if self.conflicts:
+            print(f"  ⚠️  프로젝트가 고친 킷 파일 {len(self.conflicts)}개 — **덮지 않았다.** "
+                  f"새 킷 버전은 옆에 `.kit-new` 로 두었다:")
+            for rel in self.conflicts:
+                print(f"       · {rel}  ↔  {rel}.kit-new")
+            print("       → 차이를 보고 필요한 절만 옮긴 뒤 .kit-new 를 지운다: diff <파일> <파일>.kit-new")
+            print("       → 프로젝트 고유 검사는 `scripts/check-project.sh` 로 옮기면 다음부터 충돌하지 않는다.")
+        if self.unknown:
+            print(f"  ⚠️  판정 불가 {len(self.unknown)}개 — 이 프로젝트에는 기준선 기록이 없어 "
+                  f"고친 파일인지 알 수 없다. **건드리지 않았다.**")
+            head = ", ".join(self.unknown[:5])
+            more = f" 외 {len(self.unknown) - 5}개" if len(self.unknown) > 5 else ""
+            print(f"       {head}{more}")
+            print("       → 킷 파일을 고친 적이 없다면: kit-install core <dir> --adopt "
+                  "(사본을 남기고 킷 것으로 맞춘 뒤 기준선을 기록한다)")
+            print("       → 고친 적이 있다면 그 파일만 따로 확인하고, 나머지에 --adopt 를 쓴다.")
+
+
 # 예시 파일 — 빈 프로젝트에는 본보기로 필요하지만, 이미 실물이 있는 프로젝트에는 잡음이다.
 # (화면 13개가 있는 프로젝트에 SCR-001 예시가 끼면 추적 검사에 끊긴 참조로 잡힌다)
 EXAMPLE_FILES = {"docs/screens/SCR-001.md", "docs/flows/FLOW-001.md"}
@@ -199,6 +343,115 @@ def _skip_example(rel: str, target: Path) -> bool:
     return any(f.suffix == ".md" and f.name != target.name for f in d.iterdir())
 
 
+# ---------- 트랙 (문서 세트 규모) ----------
+# 킷은 그동안 프로젝트 크기와 무관하게 같은 문서 세트를 요구했다. 화면 3개짜리 건에도
+# IA·페르소나·개인정보·릴리스 문서가 통째로 따라오고, 기획 전용 프로젝트에도 코드 레이어
+# 규칙 파일이 (TODO) 인 채로 깔렸다. 안 쓰는 파일은 그냥 노는 게 아니라 **읽어야 할 것처럼 보인다**.
+#
+# 두 축으로 가른다:
+#   · track      — 문서 세트의 규모 (lite / standard / large)
+#   · code layer — 이 저장소에 코드가 있나 (--code 를 줄 때만 코드 레이어 규칙을 깐다)
+#
+# 규칙 하나: **미설치는 신규 세팅에만 적용한다.** 업그레이드에서 이미 있는 파일은 트랙과 무관하게
+# 그대로 갱신한다 — 트랙을 바꿨다고 남의 문서를 지우는 일은 없어야 한다.
+
+TRACK_SKIP = {
+    # 작은 건(혼자 검증·화면 몇 개): 정의·요건·화면·검증만 남긴다
+    "lite": (
+        "docs/IA.md", "docs/personas.md", "docs/PRIVACY.md", "docs/RELEASE.md",
+        "docs/_labels.md", "docs/domains/", "docs/flows/",
+        "rules/ui.md", "rules/ux/", "rules/ux.md",
+    ),
+    # 표준: 현행 세트 그대로
+    "standard": (),
+    # 대규모: 표준과 같다(도메인 분할은 파일이 아니라 운영 방식의 문제 — indexing.md §3)
+    "large": (),
+}
+
+# 코드 레이어 — 저장소에 코드가 있을 때만 의미가 있는 규칙들.
+# 기획 전용 프로젝트에서는 전부 (TODO) 인 채로 남아 죽은 자산이 된다.
+CODE_LAYER_FILES = ("rules/architecture.md", "rules/domain.md", "rules/commands.md")
+
+
+def _skip_for_setup(rel: str, track: str, with_code: bool) -> bool:
+    """신규 세팅에서 이 파일을 건너뛸까."""
+    if not with_code and rel in CODE_LAYER_FILES:
+        return True
+    for pat in TRACK_SKIP.get(track, ()):
+        if pat.endswith("/") and (rel.startswith(pat) or rel == pat):
+            return True
+        if rel == pat:
+            return True
+    return False
+
+
+def _drop_code_layer_intro(entry: Path):
+    """코드가 없는 프로젝트에서 진입점의 'Core/App 두 레이어' 안내를 걷어낸다.
+    (TODO Core 모듈명) 같은 자리가 남아 있으면 사람도 AI 도 채워야 하는 줄 안다."""
+    if not entry or not entry.exists():
+        return False
+    text = entry.read_text(encoding="utf-8")
+    old = ("- 두 레이어:\n"
+           "  - **(TODO Core 모듈명)/** — 순수 로직. (TODO 표준 API)만, UI·네트워크 의존 없음.\n"
+           "  - **(TODO App 모듈명)/** — UI 레이어. Core 호출만.\n")
+    if old not in text:
+        return False
+    entry.write_text(text.replace(old, "- 산출물: 기획 문서 (코드 없음 — 구현은 별도 저장소·개발사)\n"), encoding="utf-8")
+    return True
+
+
+def _prune_rule_index(entry: Path, skipped: list):
+    """설치하지 않은 파일을 가리키는 Rule Index 줄을 진입점에서 지운다.
+    깨진 링크를 남기면 정합성 검사가 잡고, 무엇보다 AI 가 없는 파일을 읽으려 든다.
+
+    매칭은 **상대경로 전체**로 한다. 파일명만 보면 `docs/flows/README.md` 를 건너뛴 것 때문에
+    `rules/methodology/README.md` 안내까지 지워진다 — 실제로 그렇게 당했다."""
+    if not entry or not entry.exists() or not skipped:
+        return 0
+    lines = entry.read_text(encoding="utf-8").splitlines(keepends=True)
+    out, removed = [], 0
+    for line in lines:
+        if line.lstrip().startswith("- ") and any(rel in line for rel in skipped):
+            removed += 1
+            continue
+        out.append(line)
+    if removed:
+        entry.write_text("".join(out), encoding="utf-8")
+    return removed
+
+
+_DOC_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+
+
+def _prune_doc_links(doc: Path, dst: Path, skipped: set) -> int:
+    """문서 색인(docs/README.md 등)에서 **미설치 파일만 가리키는 줄**을 지운다.
+
+    Rule Index 와 같은 이유다 — 없는 파일을 가리키는 색인은 AI 를 헛읽게 하고, 정합성 검사가
+    실패로 잡는다(§6.9-1). 다만 여기는 표 행이라 `- ` 로 시작하지 않아 _prune_rule_index 가
+    닿지 못했다. lite 트랙이 늘 빨간불이던 원인이 이것이었다.
+
+    지우는 것은 **줄 전체가 그 링크를 위해 있는 경우**뿐이다(표 행·목록 항목). 서술 문장 속
+    파일명은 손대지 않는다 — 값만 빼면 남은 서술이 거짓이 되기 때문이다(자동 수정 판정 질문과 같은 이유).
+    링크 경로는 파일 위치 기준으로 풀어서 비교한다(파일명 대조 금지 — 같은 이름이 여럿이다)."""
+    if not doc.exists() or not skipped:
+        return 0
+    rel_dir = doc.parent.relative_to(dst).as_posix()
+    out, removed = [], 0
+    for line in doc.read_text(encoding="utf-8").splitlines(keepends=True):
+        s = line.lstrip()
+        if not (s.startswith("|") or s.startswith("- ")):
+            out.append(line); continue
+        targets = [x.split("#")[0] for x in _DOC_LINK.findall(line)]
+        rels = [os.path.normpath(os.path.join(rel_dir, x)).replace(os.sep, "/")
+                for x in targets if x.endswith(".md") and not x.startswith(("http", "mailto:"))]
+        if rels and all(r in skipped for r in rels):
+            removed += 1; continue
+        out.append(line)
+    if removed:
+        doc.write_text("".join(out), encoding="utf-8")
+    return removed
+
+
 def cmd_core(args):
     src = KIT_ROOT / "core"
     dst = Path(args.project_dir).resolve()
@@ -208,11 +461,28 @@ def cmd_core(args):
     print(f"core → {dst}")
 
     force = getattr(args, "force_docs", False)
-    stats = {"new": 0, "updated": 0, "kept": 0}
+    fresh = _entry_file(dst) is None          # 진입점이 없으면 신규 세팅
+
+    # 트랙 결정 순서: 명시한 --track > 프로젝트에 기록된 트랙 > standard
+    # 업그레이드에서도 프로젝트의 트랙을 지킨다 — lite 로 세팅한 프로젝트에 갱신 한 번으로
+    # IA·페르소나가 슬그머니 들어오면, 트랙을 나눈 의미가 없다.
+    recorded = _read_manifest(dst)
+    track = getattr(args, "track", None) or recorded.get("track") or "standard"
+    with_code = getattr(args, "code", False) or bool(recorded.get("codeLayer"))
+    stats = {"new": 0, "updated": 0, "kept": 0, "skipped": 0, "same": 0, "conflict": 0}
     kept_samples = []
+    skipped_rels = []
+    placer = Placer(dst, adopt=getattr(args, "adopt", False))
+
+    print(f"  트랙: {track}" + (" · 코드 레이어 포함" if with_code else " · 기획 전용(코드 레이어 제외)")
+          + ("" if fresh else "  (기존 프로젝트 — 이미 있는 파일은 트랙과 무관하게 갱신)"))
 
     def place(src_f: Path, target: Path, rel: str):
         exists = target.exists()
+        if not exists and _skip_for_setup(rel, track, with_code):
+            stats["skipped"] += 1
+            skipped_rels.append(rel)
+            return
         if not exists and _skip_example(rel, target):
             stats["kept"] += 1
             return
@@ -221,9 +491,11 @@ def cmd_core(args):
             if len(kept_samples) < 6:
                 kept_samples.append(rel)
             return
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src_f, target)
-        stats["updated" if exists else "new"] += 1
+        # 킷 메커니즘 — 갱신 대상이지만, 프로젝트가 고쳤으면 덮지 않는다(Placer 가 판정한다).
+        outcome = placer.place(src_f, target, rel, track=not _is_user_content(rel))
+        stats[outcome] += 1
+        if outcome == "kept" and len(kept_samples) < 6:
+            kept_samples.append(rel)
 
     for item in sorted(src.rglob("*")):
         if item.name == ".DS_Store" or "__pycache__" in item.parts:
@@ -231,17 +503,46 @@ def cmd_core(args):
         rel = item.relative_to(src).as_posix()
         target = dst / rel
         if item.is_dir():
+            if _skip_for_setup(rel + "/", track, with_code):
+                continue
             target.mkdir(parents=True, exist_ok=True)
         else:
             place(item, target, rel)
 
-    print(f"  신규 {stats['new']} · 갱신 {stats['updated']} · 보존 {stats['kept']}")
+    # 건너뛴 파일 때문에 빈 껍데기만 남은 폴더는 두지 않는다(있으면 "채워야 할 곳"으로 읽힌다)
+    if fresh:
+        for d in sorted((p for p in dst.rglob("*") if p.is_dir()), key=lambda x: -len(x.parts)):
+            try:
+                if not any(d.iterdir()):
+                    d.rmdir()
+            except OSError:
+                pass
+
+    if fresh and not with_code:
+        _drop_code_layer_intro(_entry_file(dst))
+
+    if skipped_rels:
+        pruned = _prune_rule_index(_entry_file(dst), skipped_rels)
+        skipped_set = set(skipped_rels)
+        for idx in ("docs/README.md", "docs/INDEX.md"):
+            pruned += _prune_doc_links(dst / idx, dst, skipped_set)
+        head = ", ".join(skipped_rels[:4])
+        more = f" 외 {len(skipped_rels) - 4}개" if len(skipped_rels) > 4 else ""
+        print(f"  미설치 {stats['skipped']}개 (이 트랙에서 쓰지 않음): {head}{more}")
+        if pruned:
+            print(f"  → 진입점·문서 색인의 관련 안내 {pruned}줄도 함께 정리했다(없는 파일을 가리키지 않도록)")
+        print("  → 나중에 필요해지면: kit-install core <dir> --track standard --code")
+
+    print(f"  신규 {stats['new']} · 갱신 {stats['updated']} · 동일 {stats['same']} · 보존 {stats['kept']}"
+          + (f" · 보류 {stats['conflict']}" if stats["conflict"] else ""))
+    placer.report()
     if stats["kept"]:
         shown = ", ".join(kept_samples)
         more = f" 외 {stats['kept'] - len(kept_samples)}개" if stats["kept"] > len(kept_samples) else ""
         print(f"  보존(덮어쓰지 않음): {shown}{more}")
         print("  → 기존 내용을 지키느라 킷 양식 변경은 반영되지 않았다. 차이는 `kit-install doctor` 로 확인한다.")
-    _write_kit_manifest(dst)          # core 설치 성공 후에만 기록
+    _write_kit_manifest(dst, track=track, code_layer=with_code,
+                        baselines=placer.baselines)   # core 설치 성공 후에만 기록
     print("✅ core 설치 완료")
     return 0
 
@@ -270,17 +571,22 @@ def cmd_pack(args):
     print(f"[{pack_name} v{meta.get('version', '?')}] → {dst}")
 
     # 1) 파일 복사
+    # core 와 같은 원칙이다: 팩 재설치·업그레이드가 프로젝트의 기록물이나 고쳐 쓴 파일을 덮지 않는다.
+    # 종전에는 무조건 복사라, 팩을 다시 깔면 `docs/REVIEW.md`(회차 누적 기록)가 양식으로 되돌아갔다.
+    placer = Placer(dst, adopt=getattr(args, "adopt", False))
     for f in (meta.get("files") or []):
         src_f = pack_dir / f["src"]
-        dst_f = dst / f["dst"]
-        dst_f.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src_f, dst_f)
-        if "mode" in f:
-            m = f["mode"]
-            m_int = int(str(m), 8) if not isinstance(m, int) or m > 511 else m
-            # 사용자가 mode: 755 (unquoted) 라 쓴 경우 우린 8진수 755 로 해석
-            dst_f.chmod(int(str(m), 8))
-        print(f"  copy  {f['dst']}")
+        rel = f["dst"]
+        dst_f = dst / rel
+        if dst_f.exists() and _is_user_content(rel):
+            print(f"  keep  {rel} (사용자 내용 — 덮지 않음)")
+            continue
+        outcome = placer.place(src_f, dst_f, rel, track=not _is_user_content(rel))
+        if "mode" in f and dst_f.exists():
+            dst_f.chmod(int(str(f["mode"]), 8))
+        label = {"new": "copy", "updated": "update", "same": "same",
+                 "kept": "keep", "conflict": "hold"}[outcome]
+        print(f"  {label:<7}{rel}" + ("  (프로젝트가 고침 — .kit-new 로 보류)" if outcome == "conflict" else ""))
 
     # 2) 슬롯 주입 (진입점은 CLAUDE.md — 구버전 AGENTS.md 본체 프로젝트도 지원)
     for inj in (meta.get("inject") or []):
@@ -305,7 +611,9 @@ def cmd_pack(args):
             _json_merge(src_f, dst_f)
             print(f"  merge  {m['target']} ← {m['src']} (json)")
 
-    _write_kit_manifest(dst, add_pack=pack_name)   # 팩 설치 성공 후에만 누적 기록
+    placer.report()
+    _write_kit_manifest(dst, add_pack=pack_name,
+                        baselines=placer.baselines)   # 팩 설치 성공 후에만 누적 기록
     print(f"✅ {pack_name} 설치 완료")
 
     # post_install_steps 안내
@@ -356,9 +664,148 @@ def _json_merge(src: Path, dst: Path):
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(json.dumps(dst_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
+# ---------- 명령: uninstall ----------
+# pack.yaml 의 uninstall: 절차는 그동안 "사람이 손으로 하라"는 안내문이었다.
+# 선언과 실행체가 어긋나 있던 자리 — 그 절차를 그대로 코드로 옮긴다.
+#
+# 보존 원칙은 core 설치와 같다(PRESERVE_PREFIXES): 팩이 넣어 준 **양식**은 지우고,
+# 그 위에 쌓인 **기록**은 남긴다. DECISIONS·REVIEW·회의록·UX-REVIEW 가 여기 해당한다.
+# 팩을 뺐다가 다시 넣는 일은 흔하지만, 결정 이력이 사라지는 건 되돌릴 수 없다.
+
+def _remove_slot_block(target: Path, pack_name: str) -> bool:
+    """진입점/설정 파일에서 <!-- pack:<name> begin --> … end 블록을 제거한다."""
+    if not target.exists():
+        return False
+    text = target.read_text(encoding="utf-8")
+    removed = False
+    for begin_tag, end_tag in (
+        (f"<!-- pack:{pack_name} begin -->", f"<!-- pack:{pack_name} end -->"),
+        (f"# pack:{pack_name} begin", f"# pack:{pack_name} end"),
+    ):
+        block_re = re.compile(re.escape(begin_tag) + r".*?" + re.escape(end_tag) + r"\n?", re.DOTALL)
+        text, n = block_re.subn("", text)
+        removed = removed or bool(n)
+    if removed:
+        target.write_text(text, encoding="utf-8")
+    return removed
+
+
+def _json_unmerge(src: Path, dst: Path) -> bool:
+    """병합해 넣었던 값만 되돌린다. 사용자가 바꾼 값은 손대지 않는다."""
+    if not (src.is_file() and dst.is_file()):
+        return False
+    try:
+        src_data = json.loads(src.read_text(encoding="utf-8"))
+        dst_data = json.loads(dst.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        print(f"  ⚠️  {dst.name} 를 읽지 못해 병합분을 되돌리지 못했다 — 직접 확인한다")
+        return False
+
+    def prune(s_node, d_node):
+        changed = False
+        for k, v in s_node.items():
+            if k not in d_node:
+                continue
+            if isinstance(v, dict) and isinstance(d_node[k], dict):
+                if prune(v, d_node[k]):
+                    changed = True
+                if not d_node[k]:            # 빈 껍데기는 남기지 않는다
+                    del d_node[k]
+                    changed = True
+            elif d_node[k] == v:             # 우리가 넣은 그대로면 제거
+                del d_node[k]
+                changed = True
+            # 값이 다르면 사용자가 고친 것 — 보존
+        return changed
+
+    if not prune(src_data, dst_data):
+        return False
+    dst.write_text(json.dumps(dst_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return True
+
+
+def _drop_pack_from_manifest(dst: Path, pack_name: str):
+    f = dst / PLANNING_DIR / KIT_MANIFEST
+    if not f.is_file():
+        return
+    try:
+        data = json.loads(f.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return
+    packs = [x for x in (data.get("packs") or []) if x != pack_name]
+    data["packs"] = packs
+    tmp = f.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(f)
+
+
+def cmd_uninstall(args):
+    pack_name = args.pack_name
+    pack_dir = KIT_ROOT / "packs" / pack_name
+    yaml_path = pack_dir / "pack.yaml"
+    if not yaml_path.exists():
+        print(f"팩 없음: {pack_name}", file=sys.stderr); return 1
+
+    meta = load_yaml(yaml_path.read_text(encoding="utf-8"))
+    dst = Path(args.project_dir).resolve()
+    if not dst.is_dir():
+        print(f"프로젝트 폴더 없음: {dst}", file=sys.stderr); return 1
+
+    print(f"[{pack_name} 제거] → {dst}")
+    kept = []
+
+    # 1) 파일 삭제 (기록물은 보존)
+    for f in (meta.get("files") or []):
+        rel = f["dst"]
+        target = dst / rel
+        if not target.exists():
+            continue
+        if _is_user_content(rel) and not args.purge:
+            kept.append(rel)
+            continue
+        target.unlink()
+        print(f"  del   {rel}")
+        # 팩이 만든 빈 디렉토리는 정리 (프로젝트 루트까지는 올라가지 않는다)
+        parent = target.parent
+        while parent != dst and parent.is_dir() and not any(parent.iterdir()):
+            parent.rmdir()
+            parent = parent.parent
+
+    # 2) 슬롯 블록 제거 (주입 대상 + 진입점)
+    targets = {inj["target"] for inj in (meta.get("inject") or [])}
+    for t in sorted(targets):
+        target = _entry_file(dst) if t in ("CLAUDE.md", "AGENTS.md") else (dst / t)
+        if target and _remove_slot_block(target, pack_name):
+            print(f"  clean {target.name} [pack:{pack_name} 블록 제거]")
+
+    # 3) JSON 병합분 되돌리기
+    for m in (meta.get("merge") or []):
+        if _json_unmerge(pack_dir / m["src"], dst / m["target"]):
+            print(f"  unmerge {m['target']} (우리가 넣은 키만 제거 — 사용자 설정 보존)")
+
+    # 4) 구성 기록 갱신
+    _drop_pack_from_manifest(dst, pack_name)
+    print(f"✅ {pack_name} 제거 완료")
+
+    if kept:
+        print("\n남긴 파일 (기록물 — 지우면 되돌릴 수 없다):")
+        for rel in kept:
+            print(f"  keep  {rel}")
+        print("  → 정말 지우려면: kit-install uninstall %s <project-dir> --purge" % pack_name)
+
+    notes = meta.get("uninstall") or []
+    if notes:
+        print("\n팩이 밝혀 둔 주의사항:")
+        for n in notes:
+            print(f"  - {n}")
+    print("\n검증: bash scripts/check-docs.sh")
+    return 0
+
+
 # ---------- 명령: doctor ----------
 def cmd_doctor(args):
     dst = Path(args.project_dir).resolve()
+    manifest_packs = []
     print(f"진단 대상: {dst}\n")
 
     # core 존재
@@ -370,24 +817,87 @@ def cmd_doctor(args):
     if mf.is_file():
         try:
             m = json.loads(mf.read_text(encoding="utf-8"))
-            print(f"  [✅] 구성 기록  kit {m.get('kitVersion','?')} · packs {m.get('packs') or '없음'} · {m.get('installedAt','?')}")
+            manifest_packs = [x for x in (m.get("packs") or []) if isinstance(x, str)]
+            print(f"  [✅] 구성 기록  kit {m.get('kitVersion','?')} · 트랙 {m.get('track','standard')}"
+                  f"{' · 코드 레이어' if m.get('codeLayer') else ' · 기획 전용'}"
+                  f" · packs {m.get('packs') or '없음'} · {m.get('installedAt','?')}")
         except json.JSONDecodeError:
             print(f"  [❌] 구성 기록  {PLANNING_DIR}/{KIT_MANIFEST} 형식 오류 — 재설치하면 다시 씁니다")
     else:
         print(f"  [⚪] 구성 기록  없음 — 이 킷 버전 이전에 세팅된 프로젝트(외부 도구는 폴백 판정)")
 
-    # 팩 감지 (activation.detects 매칭)
+    # 팩 감지
+    # 판정 근거는 둘이다. activation.detects 는 "이 팩이 살아 움직이고 있나"(산출물 존재),
+    # files 는 "설치가 온전한가"(양식 파일 전부 있나). 둘을 갈라 봐야 부분 설치가 드러난다.
+    # 종전에는 files 의 첫 파일 하나만 보고 판정해, 한 개만 남아도 "설치됨"으로 떴다.
+    recorded = set(manifest_packs)
     for p in sorted((KIT_ROOT / "packs").iterdir()):
         yaml_path = p / "pack.yaml"
         if not yaml_path.exists(): continue
         meta = load_yaml(yaml_path.read_text(encoding="utf-8"))
-        detects = (meta.get("activation") or {}).get("detects") or []
-        installed = any((dst.glob(pattern)) if "*" in pattern else [(dst / pattern)] for pattern in detects)
-        # 간이 판정: files 의 첫 dst 존재 여부로 대체
-        files = meta.get("files") or []
-        pack_installed = files and (dst / files[0]["dst"]).exists()
-        mark = "✅" if pack_installed else "⚪"
-        print(f"  [{mark}] {meta['name']:20s} {'(설치됨)' if pack_installed else '(미설치)'}")
+        name = meta["name"]
+
+        files = [f["dst"] for f in (meta.get("files") or [])]
+        present = [rel for rel in files if (dst / rel).exists()]
+        missing = [rel for rel in files if rel not in present]
+
+        detected = []
+        for pattern in ((meta.get("activation") or {}).get("detects") or []):
+            pattern = pattern.strip()
+            if pattern.endswith("/"):
+                if (dst / pattern.rstrip("/")).is_dir():
+                    detected.append(pattern)
+            elif "*" in pattern:
+                # 템플릿 파일(_template…)은 팩이 깔면 늘 있는 것이라 '사용 중'의 근거가 못 된다.
+                if any(f for f in dst.glob(pattern) if not f.name.startswith("_")):
+                    detected.append(pattern)
+            elif (dst / pattern).exists():
+                detected.append(pattern)
+
+        if files and not present:
+            mark, state = "⚪", "미설치"
+        elif missing:
+            mark, state = "⚠️ ", f"부분 설치 — {len(present)}/{len(files)} 파일 (누락: {', '.join(missing[:3])}{' …' if len(missing) > 3 else ''})"
+        else:
+            mark, state = "✅", "설치됨"
+            if detected:
+                state += f" · 사용 중({', '.join(detected)})"
+
+        print(f"  [{mark}] {name:20s} ({state})")
+
+        if name in recorded and files and not present:
+            print(f"        ↳ ✗ 구성 기록에는 있는데 파일이 없다. 다시 설치하거나 기록을 지운다: kit-install pack {name} <dir>")
+        if name not in recorded and files and present and not missing:
+            print(f"        ↳ ⚠️  파일은 있는데 구성 기록에 없다(수동 설치 흔적). 다시 설치하면 기록이 맞춰진다.")
+
+    # 프로젝트가 고쳐 쓴 킷 파일 — 업그레이드에서 덮이지 않는 대신, 킷의 개선도 안 들어온다.
+    # 그 상태를 모르고 지내면 "왜 새 규칙이 안 들어왔지"가 된다. 그래서 진단에서 보여 준다.
+    baselines = (_read_manifest(dst).get("baselines") or {})
+    if baselines:
+        changed = [rel for rel, d in sorted(baselines.items())
+                   if (dst / rel).exists() and _digest(dst / rel) != d]
+        gone = [rel for rel in sorted(baselines) if not (dst / rel).exists()]
+        if changed:
+            print(f"\n  [⚠️ ] 프로젝트가 고친 킷 파일 {len(changed)}개 — 업그레이드가 덮지 않는다"
+                  f"(대신 킷의 개선도 자동으로 안 들어온다):")
+            for rel in changed:
+                print(f"        · {rel}")
+            print("        → 프로젝트 고유 검사는 `scripts/check-project.sh` 로 옮기면 충돌이 사라진다.")
+        if gone:
+            print(f"  [⚠️ ] 기록에는 있는데 사라진 킷 파일 {len(gone)}개: {', '.join(gone[:5])}"
+                  f"{' …' if len(gone) > 5 else ''} — 다시 설치하면 복구된다.")
+        if not changed and not gone:
+            print(f"\n  [✅] 킷 파일 {len(baselines)}개 전부 킷 기준선과 일치 (업그레이드 안전)")
+    else:
+        print(f"\n  [⚪] 킷 파일 기준선 기록 없음 — 업그레이드 시 고친 파일인지 판정할 수 없다."
+              f"\n        고친 적이 없다면: kit-install core <dir> --adopt 로 기준선을 한 번 남긴다.")
+
+    # `.kit-new` 로 보류된 충돌은 사람이 처리할 때까지 남는다 — 잊히지 않게 진단에서 계속 알린다.
+    holds = sorted(x.relative_to(dst).as_posix() for x in dst.rglob("*.kit-new"))
+    if holds:
+        print(f"  [⚠️ ] 합치지 않은 킷 갱신 {len(holds)}개: {', '.join(holds[:5])}"
+              f"{' …' if len(holds) > 5 else ''}"
+              f"\n        → diff <파일> <파일>.kit-new 로 확인하고, 옮길 절만 옮긴 뒤 .kit-new 를 지운다.")
 
     return 0
 
@@ -518,6 +1028,13 @@ def main():
 
     p_core = sub.add_parser("core", help="core 골격 복사 (기존 docs·기록물은 보존)")
     p_core.add_argument("project_dir")
+    p_core.add_argument("--track", choices=["lite", "standard", "large"], default=None,
+                        help="문서 세트 규모 (기본 standard). lite = 작은 건 — IA·페르소나·플로우 등 미설치")
+    p_core.add_argument("--code", action="store_true",
+                        help="저장소에 코드가 있는 프로젝트 — 코드 레이어 규칙(architecture·domain·commands)도 설치")
+    p_core.add_argument("--adopt", action="store_true",
+                        help="킷 파일을 고친 적 없다고 선언하고 킷 버전으로 맞춘다"
+                             " (달라진 파일은 .planning/kit-backup/ 에 사본을 남긴다)")
     p_core.add_argument("--force-docs", action="store_true",
                         dest="force_docs",
                         help="⚠️ 사용자 내용(docs/·ROADMAP·CLAUDE·기록물)까지 킷 양식으로 덮어쓴다. 채운 내용이 사라진다.")
@@ -527,7 +1044,16 @@ def main():
     p_pack.add_argument("pack_name")
     p_pack.add_argument("project_dir")
     p_pack.add_argument("--force", action="store_true")
+    p_pack.add_argument("--adopt", action="store_true",
+                        help="팩 파일을 고친 적 없다고 선언하고 팩 버전으로 맞춘다 (사본을 남긴다)")
     p_pack.set_defaults(func=cmd_pack)
+
+    p_un = sub.add_parser("uninstall", help="팩 제거 (기록물은 남긴다)")
+    p_un.add_argument("pack_name")
+    p_un.add_argument("project_dir")
+    p_un.add_argument("--purge", action="store_true",
+                      help="⚠️ docs/ 아래 기록물(DECISIONS·REVIEW·회의록 등)까지 삭제한다. 되돌릴 수 없다.")
+    p_un.set_defaults(func=cmd_uninstall)
 
     p_mig = sub.add_parser("migrate", help="v0.6 구조 마이그레이션 진단 (읽기 전용 — 고치지 않음)")
     p_mig.add_argument("project_dir")

@@ -2,7 +2,7 @@
 
 > 화면설계는 사용자 콘솔(USER)·관리자 콘솔(ADMIN) 중심. 홈페이지(HOME)는 기획자 설계 범위 밖.
 > 기준 문서: `docs/screens/SCR-*.md` · `docs/POL.md` · `docs/glossary.md` (단일 진실). 본 폴더는 그 시각화/구현.
-> **다른 프로젝트로 재사용**하려면 → [`화면설계서-가이드.md`](화면설계서-가이드.md)(프로젝트 비종속 컨벤션 추출본) + `_template.designspec.html` 복사.
+> **다른 프로젝트로 재사용**하려면 → [`designspec-guide.md`](designspec-guide.md)(프로젝트 비종속 컨벤션 추출본) + `_template.designspec.html` 복사.
 
 ## ✏️ 직접 수정하기 (기획자용 — 문구 수정은 AI 없이)
 화면설계서·프로토타입은 **순수 HTML**이라 텍스트 에디터(VS Code)로 직접 고친다. 문구 수정에 매번 AI를 부를 필요 없음.

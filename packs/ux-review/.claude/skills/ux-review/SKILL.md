@@ -1,15 +1,15 @@
 ---
 name: ux-review
 description: >
-  UX 이론에 근거해 서비스 기획을 가이드하고 기획안을 리뷰·마감 점검하는 스킬.
-  현재 이론 라이브러리는 Donald Norman(User Centered System Design 1986, The Design of
-  Everyday Things, Emotional Design)을 이론 #1로 담고 있으며, 다른 설계 이론을
-  references/ 에 계속 추가해 확장한다.
-  사용자가 새 서비스/기능/화면/플로우를 기획하거나, 기획서·와이어프레임·유저플로우·IA·UX 문구를
-  검토/평가/개선해 달라고 할 때, 그리고 마감 전 플로우 사용성 점검을 할 때 반드시 이 스킬을 사용하라.
-  "UX 관점에서 봐줘", "사용성 점검", "기획 리뷰", "이 플로우 어때?", "온보딩 설계", "화면 설계",
-  "마감 전 점검" 같은 요청은 물론, 명시적으로 UX를 언급하지 않아도 사용자 대면 서비스의
-  기획·설계·평가가 목적이라면 사용하라.
+  planning-kit 프로젝트의 **기획 산출물**을 UX 이론으로 리뷰하고 결과를 docs/UX-REVIEW.md 에
+  누적하는 스킬. 대상은 이 저장소의 docs/(PRD·IA·FLOW·SCR·POL·UX 문구)와 prototype/ 화면설계서다.
+  "이 화면 UX 점검해줘", "SCR-012 리뷰해줘", "플로우 사용성 점검", "마감 전 UX 점검",
+  "화면설계서 UX 리뷰" 처럼 **프로젝트 문서를 놓고** 검토를 요청할 때 사용하라.
+  이론 라이브러리는 Donald Norman(User Centered System Design 1986, The Design of Everyday
+  Things, Emotional Design)을 이론 #1로 담고 있으며 references/ 에 계속 추가한다.
+  경계: 프로젝트 문서와 무관한 일반 UX 상담·이론 질문·외부 서비스 품평은 이 스킬이 아니다
+  (그쪽은 범용 UX 스킬이 있으면 그것을 쓴다). 판단 기준은 **리뷰 대상이 이 저장소의 산출물인가**이며,
+  같은 요청이라도 대상이 docs/·prototype/ 이면 이 스킬이 맡는다.
 ---
 
 # UX Review: 이론 근거 서비스 기획 가이드 & 리뷰

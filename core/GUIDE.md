@@ -1,7 +1,7 @@
-# servicekit 사용설명서
+# planning-kit 사용설명서
 
-servicekit은 기획자가 요구사항을 정리해서 화면설계서까지 만들어내는 한 번의 프로세스를, 같은 저장소 안에서 반복해 돌리도록 짠 도구이다.<br>
-StarterKit이 기획 초안을 잡는 데까지였다면, 릴리즈킷은 그 위에서 프로토타입으로 움직임을 확인하고, 문서를 단일 진실로 정리하고, 화면설계서를 뽑아 배포하고, 다음 버전을 여는 데까지 이어진다.
+planning-kit은 기획자가 요구사항을 정리해서 화면설계서까지 만들어내는 한 번의 프로세스를, 같은 저장소 안에서 반복해 돌리도록 짠 도구이다.<br>
+기획 초안을 잡는 데서 끝나지 않고, 프로토타입으로 움직임을 확인하고, 문서를 단일 진실로 정리하고, 화면설계서를 뽑아 배포하고, 다음 버전을 여는 데까지 이어진다.
 
 이 문서는 그 프로세스를 처음 경험하는 사람을 위한 안내서다. <br>
 무엇을 어디서부터 하는지, 어디까지 사람이 하고 어디부터 AI에게 맡기는지를 순서대로 따라가며 설명한다. <br>
@@ -68,7 +68,7 @@ bash scripts/new-domain.sh USER 사용자콘솔
 ```
 
 그러면 `prototype/user/[USER] 화면설계서.designspec.html` 이 생기고, 채워야 할 자리 목록이 함께 출력된다. <br>
-그 자리를 docs 기준으로 채우고, 화면마다 두 페이지짜리 섹션을 넣는다. 레이아웃과 구조는 prototype/화면설계서-가이드.md 를 따른다. 
+그 자리를 docs 기준으로 채우고, 화면마다 두 페이지짜리 섹션을 넣는다. 레이아웃과 구조는 prototype/designspec-guide.md 를 따른다. 
 전달이 필요한 시점에만 PDF 로 빌드한다.
 
 ```bash
@@ -110,7 +110,7 @@ docs 를 먼저 읽는 건 behavior.md 에 규칙으로 박혀 있어서, 따로
 ## 막히면 어디를 보나
 
 일하는 방식 전체가 궁금하면 rules/methodology/README.md 가 단일 진실이다. <br>
-화면설계서를 어떻게 그리는지는 prototype/화면설계서-가이드.md 와 rules/methodology/designspec.md 에 있다. <br>
+화면설계서를 어떻게 그리는지는 prototype/designspec-guide.md 와 rules/methodology/designspec.md 에 있다. <br>
 버전과 형상 관리에서 헷갈리면 rules/methodology/change-management.md 를 본다. <br>
 셋업과 placeholder 치환을 실전으로 따라가려면 SETUP.md 가 가장 가깝다. <br>
 무언가 어긋난 것 같을 때는 일단 `bash scripts/check-docs.sh` 를 돌려본다.

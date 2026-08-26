@@ -1,7 +1,7 @@
 # designspec.md — 화면설계서 제작 방법론 (rules측 진입점)
 
 > 화면설계서(`*.designspec.html` → PDF)는 docs(SSOT)를 시각화한 **파생물**이다.
-> 제작 컨벤션의 단일 진실 = [`prototype/화면설계서-가이드.md`](../../prototype/화면설계서-가이드.md) (재사용 킷, 레이아웃·CSS 고정값·빌드 상세).
+> 제작 컨벤션의 단일 진실 = [`prototype/designspec-guide.md`](../../prototype/designspec-guide.md) (재사용 킷, 레이아웃·CSS 고정값·빌드 상세).
 > 본 문서는 **rules측 진입점** — '언제·어떤 순서로·어떤 규율로' 만드는가. 상세 제작법은 가이드로.
 
 ## 1. 산출물 관계 (단일 진실)
@@ -41,6 +41,6 @@ designspec의 `vX.Y`를 일괄 치환하면 역사 기록·화면 상태가 깨�
 - AI = docs 동기화, 라벨 치환(3종 한정), 동결·baseline 검증, PDF 빌드, 정합성 검증.
 
 ## 참고
-- 제작 컨벤션 상세(레이아웃·CSS·빌드) → [`prototype/화면설계서-가이드.md`](../../prototype/화면설계서-가이드.md)
+- 제작 컨벤션 상세(레이아웃·CSS·빌드) → [`prototype/designspec-guide.md`](../../prototype/designspec-guide.md)
 - 파일명·버전 매핑(프로토타입 ↔ 화면설계서) → [`prototype/README.md`](../../prototype/README.md)
 - 형상 관리 절차 A/B → [change-management.md](./change-management.md)

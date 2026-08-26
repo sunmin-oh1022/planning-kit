@@ -38,8 +38,13 @@ echo "✓ 생성: $OUT"
 echo "  ({DOMAIN}→$D, {도메인}→$KO 치환 완료)"
 
 # 남은 placeholder 안내 (프로젝트 전역 + 화면별 — 사람이 채움)
+# 표기 2종을 모두 잡는다 (rules/methodology/templates.md 단일 진실):
+#   {{UPPER_SNAKE}} — 프로젝트 전역 토큰    ·    {단일}     — 도메인·인라인 토큰
+# 이중 중괄호를 먼저 잡아야 한다. 단일 패턴이 먼저 걸리면 `{{PROJECT_NAME}` 처럼 반쪽으로 잘린다.
 # CSS/JS 중괄호({ prop:val; } 류)는 :;#(= 문자를 포함 → 제외. 진짜 placeholder만 남긴다.
-LEFT=$(grep -oE '\{[^}]+\}' "$OUT" | grep -vE '[:;#(=]' | sort -u | grep -v '^$' || true)
+LEFT=$( { grep -oE '\{\{[A-Za-z0-9_]+\}\}' "$OUT" || true; \
+          grep -oE '(^|[^{])\{[^{}]+\}' "$OUT" | grep -oE '\{[^{}]+\}' | grep -vE '[:;#(=]' || true; \
+        } | sort -u | grep -v '^$' || true)
 if [ -n "$LEFT" ]; then
   echo ""
   echo "── 채워야 할 placeholder (docs 기준) ──"

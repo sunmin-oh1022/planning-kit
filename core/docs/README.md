@@ -48,6 +48,7 @@ screens · flows · domains 만 폴더로 둔다. 그 외 단일 진실 문서�
 | --- | --- |
 | 제품 정의·범위·KPI | [`PRD.md`](./PRD.md) |
 | 용어 단일 진실 | [`glossary.md`](./glossary.md) |
+| 미뤄 둔 일 (꺼낼 조건과 함께) | [`BACKLOG.md`](./BACKLOG.md) |
 | 사용자 페르소나 | [`personas.md`](./personas.md) |
 | 정책·금지·예외 | [`POL.md`](./POL.md) |
 | **일정·마일스톤 일자 (★단일 진실)** | [`SCHEDULE.md`](./SCHEDULE.md) |

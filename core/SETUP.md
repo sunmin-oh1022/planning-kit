@@ -1,9 +1,9 @@
-# SETUP — 새 프로젝트 시작 가이드 (servicekit)
+# SETUP — 새 프로젝트 시작 가이드 (planning-kit)
 
 > README.md = 킷이 무엇이고 왜 쓰는가(개요·빠른 시작). **본 문서 = 실전 "어떻게 시작하나"** — 특히 ★placeholder 치환 워크플로우와 화면설계서 버전·형상 관리 라이프사이클.
 > 방법론 단일 진실은 [`rules/methodology/README.md`](rules/methodology/README.md).
 
-## 0. 이 킷이 주는 것 (starter-kit의 다음 단계)
+## 0. 이 킷이 주는 것
 | 레이어 | 무엇 | 어디 |
 | --- | --- | --- |
 | 기획 docs | PRD·glossary·POL·REQ·IA·SCR·FLOW·TC (단일 진실) | `docs/` |
@@ -23,15 +23,17 @@
 - 찾기: `grep -rn "(TODO" CLAUDE.md rules/ docs/ ROADMAP.md`
 - 진척: `bash scripts/check-docs.sh` §5가 남은 TODO 줄 수를 센다(0에 가까울수록 셋업 완료).
 
-### ② `{프로젝트명}` 류 — 화면설계서 템플릿, 프로젝트당 1회
+### ② `{{PROJECT_NAME}}` 류 — 화면설계서 템플릿, 프로젝트당 1회
 전부 `prototype/_template.designspec.html`에 있고, 템플릿을 도메인별로 복사할 때 채운다.
-- 프로젝트 전역: `{프로젝트명}` `{영문명}` `{한 줄 정의}` `{핵심 목표 ①②③}` `{마일스톤}` `{단계별 일정}` `{연계…}` `{연동 사양}` `{출처…}` · 푸터 `{YYYY-MM-DD}`
-- 화면별: `{화면명}` `{화면 목적}` `{원본ID}` `{해시}` `{역할 A/B}` `{케이스}` `{컴포넌트}` `{조건/결과}` `{실제 메시지 문구}` 등 (화면 .page 추가하며 채움)
+**표기는 이중 중괄호 + 영문 대문자 스네이크**다(단일 중괄호가 아니다 — `rules/methodology/templates.md` 가 단일 진실).
+- 프로젝트 전역: `{{PROJECT_NAME}}` `{{PROJECT_NAME_EN}}` `{{GOAL_ONE_LINE}}` `{{GOAL_1~3}}` `{{PERIOD}}` `{{PHASES}}` `{{ORG}}` `{{TEAM}}` `{{AUTHOR}}` `{{DEV_FORM}}` `{{RESOLUTION}}` `{{ENVIRONMENT}}` `{{INTEGRATIONS}}` `{{REQ_SOURCE}}` `{{API_SOURCE}}` · 푸터 `{YYYY-MM-DD}`
+- 화면별: `{화면명}` `{화면 목적}` `{원본ID}` `{해시}` `{역할 A/B}` `{케이스}` `{컴포넌트}` `{조건/결과}` `{실제 메시지 문구}` 등 — 이쪽은 **단일 중괄호 한글**(화면 .page 추가하며 채움)
+- 남은 자리 찾기: `bash scripts/new-domain.sh` 가 생성 직후 두 표기를 모두 훑어 출력한다.
 
 ### ③ `{DOMAIN}` / `{도메인}` — ⚠️ 전역 치환 아님, 만들 때마다
 도메인(USER·ADMIN…)·화면을 **만들 때 그 파일에서만** 치환. `[{DOMAIN}] 화면설계서`, `SCR-{DOMAIN}-001`, `REQ-{DOMAIN}-0001`.
 - **`scripts/new-domain.sh`가 ②③을 자동 처리** → 아래 3절.
-- ⚠️ 안내 문서(`prototype/README.md`·`화면설계서-가이드.md`·`docs/README.md`·`INDEX.md`·`domains/_template.md`)의 `{DOMAIN}`/`{도메인}`은 **명명 규칙 설명**이라 그대로 둔다(치환하면 안내문이 깨짐).
+- ⚠️ 안내 문서(`prototype/README.md`·`designspec-guide.md`·`docs/README.md`·`INDEX.md`·`domains/_template.md`)의 `{DOMAIN}`/`{도메인}`은 **명명 규칙 설명**이라 그대로 둔다(치환하면 안내문이 깨짐).
 
 ## 3. 화면설계서 라이프사이클
 ```bash
@@ -40,7 +42,7 @@ bash scripts/new-domain.sh USER 사용자콘솔            # → prototype/user/
 #   생성 후 남은 placeholder(②) 목록을 출력 → docs 기준으로 채운다.
 
 # (2) 화면 작성 — VS Code로 .page 섹션(화면당 2p)을 추가하고 placeholder 채움
-#     컨벤션: prototype/화면설계서-가이드.md (레이아웃·5섹션 구조)
+#     컨벤션: prototype/designspec-guide.md (레이아웃·5섹션 구조)
 
 # (3) PDF 빌드 (전달 필요 시점에만)
 bash prototype/build-all.sh                          # 전부 → *_v0.1.pdf
@@ -63,3 +65,26 @@ bash scripts/release-cut.sh USER v0.2 v0.3           # 동결·baseline·라벨 
 bash scripts/check-docs.sh      # 골격·자동 로드 체인·인덱스 정합·추적 끊김·화면설계서 버전 정합 → ALL GREEN
 ```
 warning(CLAUDE.md 심링크·TODO 잔여·commands.md 미정)은 Phase 0/1 **진행 중 정상 신호** — 채워가면 ✓로 바뀐다.
+
+## 킷 업그레이드 — 고쳐 쓴 파일은 덮이지 않는다
+
+킷을 올리면 규칙·검사 스크립트·안내 문서가 갱신된다. 그런데 프로젝트가 그 파일을 고쳐 쓰는 일이
+실제로 생긴다 — 검사 스크립트에 이 프로젝트만의 검사를 덧붙이는 식으로. 그래서 설치할 때마다
+킷이 써 넣은 내용의 지문을 `.planning/kit.json` 에 남겨 두고, 업그레이드에서 이렇게 가른다.
+
+| 디스크의 파일이 | 킷은 |
+| --- | --- |
+| 킷이 넣어 준 그대로 | 갱신한다 |
+| 프로젝트가 고쳤고, 킷 쪽은 그대로 | 그냥 둔다(조용히 보존) |
+| 프로젝트가 고쳤고, 킷 쪽도 바뀜 | **덮지 않는다.** 새 버전을 `<파일>.kit-new` 로 옆에 두고 보고한다 |
+| 판정 불가(기준선 기록이 없는 예전 프로젝트) | **건드리지 않는다.** 목록만 보고한다 |
+
+- 보류된 것은 `diff <파일> <파일>.kit-new` 로 보고, **옮길 절만 옮긴 뒤** `.kit-new` 를 지운다.
+  통째로 바꾸지 않는 이유는 그 파일에 프로젝트 사정이 들어 있기 때문이다.
+- 킷 파일을 고친 적이 없는데 '판정 불가'가 뜨면 `kit-install core <dir> --adopt` 로 한 번 맞춘다.
+  이때 달라진 파일은 먼저 `.planning/kit-backup/<시각>/` 에 사본이 남는다.
+- 지금 상태는 `kit-install doctor <dir>` 가 보여 준다 — 고친 킷 파일, 아직 안 합친 `.kit-new`.
+
+**애초에 충돌을 만들지 않는 법**: 이 프로젝트만의 검사는 `scripts/check-docs.sh` 가 아니라
+**`scripts/check-project.sh`** 에 적는다. 킷은 그 파일을 만들기만 하고 이후로 건드리지 않으며,
+`check-docs.sh` 가 마지막에 불러 같은 판정에 합친다.

@@ -16,6 +16,8 @@ files:
     dst: .claude/workflows/spec-verify-loop.js
   - src: docs/REVIEW.md
     dst: docs/REVIEW.md
+  - src: scripts/migrate-review.sh
+    dst: scripts/migrate-review.sh
 
 inject:
   - target: CLAUDE.md
@@ -27,7 +29,7 @@ inject:
 
 activation:
   detects:
-    - docs/REVIEW.md  # 스킬 실행 시 이 파일에 누적 기록
+    - docs/REVIEW.md  # 스킬 실행 시 이 파일의 '열린 지적' 표를 갱신(신규·미해소·해소)
 
 uninstall:
   - "files 목록의 dst 경로 삭제"

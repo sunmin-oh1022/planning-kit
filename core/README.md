@@ -1,11 +1,11 @@
-# servicekit — 기획자 × AI 페어 작업 범용 킷 (기획 docs → 화면설계서 → 배포·형상 관리)
+# planning-kit — 기획자 × AI 페어 작업 범용 킷 (기획 docs → 화면설계서 → 배포·형상 관리)
 
 > 새 프로젝트를 시작하실 때 `rules/methodology/`·`CLAUDE.md`·문서 템플릿을 매번 새로 만들지 않으셔도 되도록 만든 범용 킷입니다.<br>
-> starter-kit(기획 docs)에 **화면설계서 제작 + 버전·형상 관리 + 반복 프로세스 스킬**을 더한 다음 단계 킷입니다.<br>
-> 📖 **처음이시면 → [`사용설명서.md`](./사용설명서.md)** — 한 바퀴가 어떻게 도는지 순서대로 읽어가는 안내서.<br>
+> 기획 docs 위에 **화면설계서 제작 + 버전·형상 관리 + 반복 프로세스 스킬**을 얹었습니다.<br>
+> 📖 **처음이시면 → [`GUIDE.md`](./GUIDE.md)** — 한 바퀴가 어떻게 도는지 순서대로 읽어가는 안내서.<br>
 > 🚀 **명령어·placeholder 치환·화면설계서 라이프사이클 레퍼런스는 → [`SETUP.md`](./SETUP.md)**.
 
-## 추가된 capability (starter-kit 대비)
+## 이 킷이 주는 capability
 - **화면설계서 제작** — `prototype/` 템플릿·빌드(`_template.designspec.html` → PDF) + `rules/methodology/designspec.md`.
 - **버전·형상 관리** — `rules/methodology/change-management.md`(절차 A/B) + `scripts/release-cut.sh`·`new-domain.sh`.
 - **스킬** — `.claude/skills/`: `release-cut` · `designspec-version-update` · `spec-self-review` · `spec-verify-loop`(도메인/버전 검증 루프 — 멀티에이전트 교차검증, 엔진은 `.claude/workflows/`).
@@ -14,19 +14,13 @@
 
 ## 사용법 (3단계)
 
-### 1단계 — 폴더 복사
-Finder 에서 `starter-kit` 폴더를 원하는 위치로 복사/붙여넣기 한 뒤 복사본 이름을 프로젝트 이름으로 바꿔주세요 (예: `my-new-project`).
+### 1단계 — 빈 폴더 준비
+프로젝트로 쓸 빈 폴더를 하나 만들고 Cowork(또는 Claude Code)에 연결해주세요.
 
-### 2단계 — AI 에게 환경 셋업 요청
-새 폴더를 Cowork(또는 Claude Code)에 연결하신 뒤, 아래 메시지를 그대로 복사해서 보내주세요:
-
-> 이 폴더에서 환경 셋업 부탁드립니다 (Phase 0):
->
-> 1. Git 저장소 만들고 첫 커밋
-> 2. (선택) 다른 AI 도구 병용 시 `AGENTS.md` 로도 인식되게 연결 (심볼릭 링크)
-> 3. `CLAUDE.md` 안의 `(TODO)` 자리 같이 채우기 — 프로젝트 이름·정의·기술 스택
-
-AI 가 Git 저장소를 만들고 두 파일을 같은 진입점으로 연결한 뒤, 무엇을 채워야 할지 하나씩 질문합니다.
+### 2단계 — "기획 시작하자"
+그대로 말씀하시면 됩니다. `planning-start` 스킬이 질문 몇 개로 프로젝트 성격을 파악해
+문서 체계를 설치하고, Git 저장소를 만들고, `CLAUDE.md` 의 `(TODO)` 를 함께 채운 뒤,
+첫 기획 문서 한 줄까지 같이 씁니다. 터미널은 필요 없습니다.
 
 ### 3단계 — 기획 시작
 셋업이 끝나면 가장 먼저 [`rules/methodology/README.md`](./rules/methodology/README.md) 한 페이지를 읽어주세요 — 5대 원리·6 Phase·4단 체계·환경 셋업 체크리스트·마감 셀프 검토 프롬프트가 모두 들어 있습니다.
@@ -38,10 +32,14 @@ docs/에 정의된 기획 문서 초안 작성을 위해 AI가 질문하고 대�
 <summary>(참고) 터미널이 익숙하신 분 — 한 줄 명령</summary>
 
 ```bash
-cp -r starter-kit ~/Documents/Claude/Projects/my-new-project
+KIT=/path/to/planning-kit          # 플러그인이 설치된 위치
+mkdir -p ~/Documents/Claude/Projects/my-new-project
+python3 "$KIT"/kit/tools/kit-install core ~/Documents/Claude/Projects/my-new-project
 cd ~/Documents/Claude/Projects/my-new-project
-git init && git add -A && git commit -m "chore: 스타터킷 초기화"
+git init && git add CLAUDE.md rules docs scripts && git commit -m "chore: planning-kit 초기화"
+# (선택) 팩 추가:  python3 "$KIT"/kit/tools/kit-install pack designspec .
 # (선택) 다른 AI 도구 병용 시: ln -s CLAUDE.md AGENTS.md
+# 상태 확인:      python3 "$KIT"/kit/tools/kit-install doctor .
 ```
 </details>
 
@@ -85,11 +83,12 @@ my-new-project/
 ├── prototype/                        ← 화면설계서·프로토타입 산출물
 │   ├── _template.designspec.html                 (★ 화면설계서 템플릿)
 │   ├── build-all.sh · build-pdf.sh               (PDF 빌드 — 가로 297mm 고정·세로 자동)
-│   ├── 화면설계서-가이드.md · README.md            (제작 컨벤션·도메인 매핑)
+│   ├── designspec-guide.md · README.md            (제작 컨벤션·도메인 매핑)
 │   ├── .baseline/                                (배포 동결본 보관소)
 │   └── <도메인폴더>/   [{DOMAIN}] 화면설계서·프로토타입
 ├── scripts/                          ← 보조 스크립트
 │   ├── check-docs.sh                             (문서·화면설계서 버전 정합 점검 §1~8)
+│   ├── check-project.sh                          (이 프로젝트만의 검사 — 킷이 덮지 않는 자리)
 │   ├── new-domain.sh                             (새 도메인 화면설계서 생성 — 템플릿+{DOMAIN} 치환)
 │   ├── release-cut.sh                            (배포 후 다음 버전 라인 개시 · 절차 B)
 │   ├── sync.sh · sync_confluence.py · requirements.txt  ((선택) Confluence 동기화)

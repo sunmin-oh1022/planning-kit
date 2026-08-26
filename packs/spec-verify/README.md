@@ -17,7 +17,7 @@
 | `.claude/skills/spec-verify-loop/` | 멀티에이전트 교차검증 (7축 병렬 탐지 + 3-회의자 적대적 반증 + 등급·수정안) |
 | `.claude/skills/intent-capture/` | 말 한 줄 → AskUserQuestion 웨이브 → docs 초안(draft) 자동 정리 (Phase 1 앞단) |
 | `.claude/workflows/spec-verify-loop.js` | verify-loop 엔진 (Workflow 스크립트) |
-| `docs/REVIEW.md` | 검토 기록 템플릿 (스킬 실행 결과가 일자별로 누적) |
+| `docs/REVIEW.md` | 검토 기록 (열린 지적 표 + 회차 기록 + 해소 로그 — 쌓는 곳이 아니라 **소진**하는 곳) |
 
 ## 스킬 비교
 

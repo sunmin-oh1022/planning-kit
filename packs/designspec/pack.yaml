@@ -21,8 +21,8 @@ files:
     mode: "755"
   - src: prototype/README.md
     dst: prototype/README.md
-  - src: prototype/화면설계서-가이드.md
-    dst: prototype/화면설계서-가이드.md
+  - src: prototype/designspec-guide.md
+    dst: prototype/designspec-guide.md
   - src: scripts/release-cut.sh
     dst: scripts/release-cut.sh
     mode: "755"

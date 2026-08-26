@@ -17,23 +17,17 @@ description: 업데이트된 프로토타입을 근거로 화면설계서 버전
    - 정책 → `POL`, 요건 → **기존 REQ 본문 보강**(신규 REQ ID 남발 금지), 화면 구조 → `IA`·`SCR`, 흐름 → `FLOW`, 용어 → `glossary`.
 2. **정합성 검증** — `bash scripts/check-docs.sh` ALL GREEN(종료코드 0). REQ↔INDEX·TC 추적 끊기면 고치고 재검증.
 3. **갱신된 docs 분석** — 바뀐 REQ/IA/POL/SCR/glossary를 근거로 화면설계서 변경점(화면별 mockup·정의·IA·권한표·용어)을 도출.
-4. **화면설계서 갱신 → PDF 빌드** — docs를 단일 진실로 designspec의 mockup·정의·IA·권한표·용어를 갱신하고 `bash prototype/build-all.sh vX.Y` 로 PDF 생성. 제작 컨벤션은 `rules/methodology/designspec.md` / `prototype/화면설계서-가이드.md`.
+4. **화면설계서 갱신 → PDF 빌드** — docs를 단일 진실로 designspec의 mockup·정의·IA·권한표·용어를 갱신하고 `bash prototype/build-all.sh vX.Y` 로 PDF 생성. 제작 컨벤션은 `rules/methodology/designspec.md` / `prototype/designspec-guide.md`.
 5. **버전·개정 이력** — 버전 칩·푸터·프로토타입/PDF 참조를 vX.Y로 갱신. **개정 이력 표 행은 기획자가 관리** — 자동 추가 금지(명시 승인 시만).
 
 ## 완료 체크리스트
-> ⚠️ **체크리스트 SSOT = `rules/methodology/change-management.md`. 본 스킬의 체크리스트는 미러다 — 바꿀 때 둘 다 고친다.**
-
-- [ ] 프로토타입 변경분(용어·정책·요건·상태)이 docs에 모두 반영됐다
-- [ ] change-management.md '알려진 미반영' 목록을 소진했다
-- [ ] `scripts/check-docs.sh` ALL GREEN
-- [ ] 화면설계서가 docs와 일치한다 (용어·권한·IA·화면 구성)
-- [ ] **변경분이 해당 도메인의 모든 화면 × PC/모바일 목업에 반영됐다** (누락 상습 지점 — 목업·액션 정의·유효성·상태 매트릭스까지 대조)
-- [ ] 버전·참조·개정 이력·PDF가 갱신됐다
+> **SSOT = `rules/methodology/change-management.md` § 완료 체크리스트 → **절차 A (버전 업데이트)**.** 여기에 사본을 두지 않는다.
+> 실행 시 그 파일의 해당 절 항목을 **읽어서** 하나씩 확인한다 — 사본을 두면 한쪽만 고쳐지고 규칙이 반만 작동한다.
 
 ## 작업 리듬 (낭비 방지)
 - **PDF 빌드는 이 절차의 마지막 1회만.** 중간 검토는 designspec HTML을 브라우저로 연다. 빌드 직전 "더 수정할 것 없나?" 한 번 확인.
 - docs 동기화는 본 절차에서 **일괄** 수행(단 `POL`·`glossary`는 작업 중 즉시 반영). 상세 → change-management.md '작업 리듬'.
-- **기획자 눈 확인 게이트(미러 — SSOT는 change-management.md 절차 A-3.5)**: designspec 파생 시작 전, 근거 프로토타입 변경을 기획자가 브라우저로 확인했는지 묻는다 — **"확인할 화면 목록" 제시 → 기획자 "확인했다" 수신 → 파생 진행**. 미확인 상태로 파생하지 않는다.
+- **기획자 눈 확인 게이트(요약 — 원본은 change-management.md 절차 A-3.5, 상충하면 원본이 맞다)**: designspec 파생 시작 전, 근거 프로토타입 변경을 기획자가 브라우저로 확인했는지 묻는다 — **"확인할 화면 목록" 제시 → 기획자 "확인했다" 수신 → 파생 진행**. 미확인 상태로 파생하지 않는다.
 - **본 절차(절차 A)는 기획자가 "파생까지"·"동기화"·"버전 업데이트"를 명시했을 때만 실행한다** — 별도 말이 없는 프로토타입 수정은 탐색 수정(프로토타입만+경량 검증+한 줄 기록)이 기본값. '알려진 미반영' 큐는 본 절차에서 일괄 소진한다(작업 리듬 §4).
 
 > ⚠️ 버전 라벨을 손댈 때는 `release-cut` 의 **블랭킷 치환 금지** 규칙을 동일하게 따른다(커버·푸터·프로토타입 참조 3종만; 상태 칩·역사 기록·개정 이력 보존).

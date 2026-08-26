@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# 문서·정합성 검증 (스타터킷 generic 버전).
-#   - 스타터킷 기본 골격 파일이 모두 있나
+# 문서·정합성 검증 (planning-kit core).
+#   - 킷 기본 골격 파일이 모두 있나
 #   - CLAUDE.md → behavior.md → rules/methodology 자동 로드 체인이 살아 있나
 #   - AGENTS.md 심링크 (다른 AI 도구 병용 시 선택) — 없으면 정상, 잘못 가리키면 실패
 #   - methodology 내부 상호 링크 (README ↔ templates ↔ indexing)
 #   - `(TODO …)` 플레이스홀더 잔여 수 — Phase 1 채움 진행 신호
+#   - 수용 기준 문형 (경고만 — templates.md ★ 수용 기준 문형)
 #   - 인덱스 정합성 (rules/methodology/indexing.md 기반)
 #       · ID 포맷 (REQ-### 또는 REQ-{DOMAIN}-####)
 #       · 본문 ↔ INDEX.md 동기화 (집합 차이)
 #       · 중복 ID
 #       · 추적 끊김 (TC → REQ, REQ → TC/SCR)
 #       · ROADMAP.md 존재
-#   - 프로젝트별 1초 검증은 자리만 마련해두고, 채우는 건 본 프로젝트의 일
+#   - 프로젝트 고유 검사는 `scripts/check-project.sh` 에 적는다 (킷이 덮지 않는 자리)
 # 사용: bash scripts/check-docs.sh   (루트 어디서 호출해도 OK)
 # 종료 코드: 0 = 통과 (warning 무관), 1 = 한 가지라도 실패
 
@@ -24,37 +25,92 @@ warn()    { printf '  \033[33m!\033[0m %s\n' "$*"; }
 miss()    { printf '  \033[31m✗\033[0m %s\n' "$*"; FAIL=$((FAIL+1)); }
 section() { printf '\n== %s ==\n' "$*"; }
 
-section "1. 스타터킷 기본 골격 파일 존재"
+section "1. 킷 기본 골격 파일 존재"
+# (트랙별 골격은 아래에서 결정한다)
+# core 만 설치한 프로젝트도 ALL GREEN 이 나와야 한다.
+# 종전에는 designspec·spec-verify 팩 파일이 이 목록에 섞여 있어, 팩을 안 깐 프로젝트가
+# 항상 13건 실패로 떴다 — "골격이 없다"가 아니라 "안 깐 팩이 없다"는 뜻이었으므로 잘못된 실패다.
+# 팩 파일은 그 팩이 설치돼 있을 때만 본다(설치 여부는 .planning/kit.json → 없으면 대표 파일 존재로 판정).
+# 트랙에 따라 골격이 다르다. `.planning/kit.json` 이 단일 근거 —
+# 없으면(구버전 프로젝트) standard + 코드 레이어 있음으로 본다(종전 동작 유지).
+TRACK=standard
+CODE_LAYER=1
+if [ -f .planning/kit.json ]; then
+  grep -q '"track"[[:space:]]*:[[:space:]]*"lite"'  .planning/kit.json && TRACK=lite
+  grep -q '"track"[[:space:]]*:[[:space:]]*"large"' .planning/kit.json && TRACK=large
+  grep -q '"codeLayer"[[:space:]]*:[[:space:]]*false' .planning/kit.json && CODE_LAYER=0
+fi
+
+# 어느 트랙에서나 있어야 하는 것 — 킷의 뼈대
 PATHS=(
   CLAUDE.md ROADMAP.md SETUP.md
   CHECKLIST.md README.md
   # DEVLOG.md·SHARE.md 는 개인 기록 — gitignore 로 로컬 전용이라 골격 필수에서 제외.
   # HISTORY.md 는 v0.6.0 부터 커밋 대상(버전 이력은 개발·신규 합류자도 알아야 하는 사실) → 골격 필수.
   HISTORY.md
-  docs/PRIVACY.md docs/RELEASE.md docs/SCHEDULE.md
-  rules/behavior.md rules/boundaries.md rules/architecture.md
-  rules/commands.md rules/domain.md rules/ui.md rules/ux.md
+  docs/SCHEDULE.md
+  rules/behavior.md rules/boundaries.md
   rules/methodology/README.md rules/methodology/templates.md rules/methodology/indexing.md
-  rules/methodology/designspec.md rules/methodology/change-management.md
-  prototype/_template.designspec.html prototype/build-all.sh prototype/build-pdf.sh
-  prototype/화면설계서-가이드.md prototype/README.md
-  scripts/release-cut.sh scripts/new-domain.sh
-  .claude/skills/release-cut/SKILL.md
-  .claude/skills/designspec-version-update/SKILL.md
-  .claude/skills/spec-self-review/SKILL.md
-  .claude/skills/spec-verify-loop/SKILL.md
-  .claude/workflows/spec-verify-loop.js
-  docs/README.md
-  docs/PRD.md docs/glossary.md docs/personas.md
-  docs/REQ.md docs/INDEX.md docs/_labels.md docs/IA.md
-  docs/flows/FLOW-001.md
+  scripts/new-domain.sh scripts/build-index.sh scripts/check-project.sh
+  docs/README.md docs/BACKLOG.md
+  docs/PRD.md docs/glossary.md
+  docs/REQ.md docs/INDEX.md
   docs/POL.md
   docs/screens/SCR-001.md
   docs/TC.md
 )
+
+# 표준·대규모에서만 — 작은 건에는 깔지 않는다(있으면 "채워야 할 것"으로 읽힌다)
+if [ "$TRACK" != "lite" ]; then
+  PATHS+=(
+    docs/PRIVACY.md docs/RELEASE.md docs/personas.md
+    docs/_labels.md docs/IA.md docs/flows/FLOW-001.md
+    rules/ui.md rules/ux.md
+  )
+fi
+
+# 저장소에 코드가 있을 때만 — 기획 전용 프로젝트에서는 죽은 자산이다
+if [ "$CODE_LAYER" = "1" ]; then
+  PATHS+=(rules/architecture.md rules/commands.md rules/domain.md)
+fi
 for p in "${PATHS[@]}"; do
   if [ -e "$p" ] || [ -L "$p" ]; then ok "$p"; else miss "$p"; fi
 done
+
+# ---- 설치된 팩의 골격 (팩이 없으면 검사 자체를 건너뛴다) ----
+pack_installed() {  # $1 = 팩 이름, $2 = 대표 파일(구버전 폴백)
+  if [ -f .planning/kit.json ] && grep -q "\"$1\"" .planning/kit.json 2>/dev/null; then return 0; fi
+  [ -e "$2" ]
+}
+
+if pack_installed designspec rules/methodology/designspec.md; then
+  DS_PATHS=(
+    rules/methodology/designspec.md rules/methodology/change-management.md
+    prototype/_template.designspec.html prototype/build-all.sh prototype/build-pdf.sh
+    prototype/designspec-guide.md prototype/README.md
+    scripts/release-cut.sh
+    .claude/skills/release-cut/SKILL.md
+    .claude/skills/designspec-version-update/SKILL.md
+  )
+  for p in "${DS_PATHS[@]}"; do
+    if [ -e "$p" ]; then ok "$p"; else miss "$p  (designspec 팩 — 재설치: kit-install pack designspec .)"; fi
+  done
+else
+  ok "designspec 팩 미설치 — 관련 골격 검사 건너뜀"
+fi
+
+if pack_installed spec-verify .claude/skills/spec-self-review/SKILL.md; then
+  SV_PATHS=(
+    .claude/skills/spec-self-review/SKILL.md
+    .claude/skills/spec-verify-loop/SKILL.md
+    .claude/workflows/spec-verify-loop.js
+  )
+  for p in "${SV_PATHS[@]}"; do
+    if [ -e "$p" ]; then ok "$p"; else miss "$p  (spec-verify 팩 — 재설치: kit-install pack spec-verify .)"; fi
+  done
+else
+  ok "spec-verify 팩 미설치 — 관련 골격 검사 건너뜀"
+fi
 
 section "2. 자동 로드 체인 (CLAUDE.md → behavior.md → methodology)"
 grep -q '@rules/behavior.md'   CLAUDE.md && ok 'CLAUDE.md @rules/behavior.md'   || miss 'CLAUDE.md @rules/behavior.md 누락'
@@ -238,12 +294,223 @@ if [ -n "${BODY_REQ:-}" ]; then
   fi
 fi
 
-section "7. 프로젝트별 1초 검증 (TODO — rules/commands.md 채운 뒤 여기 호출 추가)"
+# ============================================================
+# 6.5. 수용 기준 문형 (rules/methodology/templates.md ★ 수용 기준 문형)
+#    요건 본문의 `- 수용:` 줄이 정해진 문형을 지키는지 본다. **경고만 낸다**(실패 아님) —
+#    문형이 안 맞는 요건 하나로 마감을 막을 일은 아니지만, 보이지 않으면 영원히 안 고쳐진다.
+#    문형: `[조건]인 경우, 시스템은 [동작]해야 한다.` / `[선행조건]이면, 시스템은 …`
+#    이 검사가 있는 이유: '빠르게·자연스럽게' 같은 말을 사람이 눈으로 잡아내던 일을 기계로 내린다.
+# ============================================================
+section "6.5. 수용 기준 문형"
+
+REQ_BODIES=()
+[ -f docs/REQ.md ] && REQ_BODIES+=(docs/REQ.md)
+while IFS= read -r f; do REQ_BODIES+=("$f"); done < <(find docs/domains -name 'REQ.md' 2>/dev/null | sort)
+
+if [ ${#REQ_BODIES[@]} -eq 0 ]; then
+  warn "요건 본문 파일이 없다 — 검사 생략"
+else
+  # 한 번만 훑는다. 세부는 DETAIL 행으로, 집계는 마지막 SUM 행으로 내보낸다.
+  AC_OUT=$(awk '
+    BEGIN { item=""; has=0; noac=""; bad=0; vague=0; incode=0
+            split("빠르게 신속하게 자연스럽게 직관적으로 적절히 적당히 원활하게 안정적으로 쾌적하게 유연하게 최대한", V, " ") }
+    /^```/ { incode = !incode; next }
+    incode { next }
+    /^### REQ-/ { if (item != "" && has == 0) noac = noac " " item; item = $2; has = 0; next }
+    /^- *수용:/ {
+      has = 1; line = $0
+      if (index(line, "시스템은") == 0 || index(line, "야 한다") == 0 || index(line, ", ") == 0) {
+        bad++; printf "DETAIL|문형 %s: %s\n", item, substr(line, 1, 72)
+      }
+      for (i in V) if (index(line, V[i]) > 0) {
+        vague++; printf "DETAIL|정량 %s: \"%s\" — 수치로 바꾼다(모르면 (TODO 임계값))\n", item, V[i]; break
+      }
+      next
+    }
+    END { if (item != "" && has == 0) noac = noac " " item; printf "SUM|%d|%d|%s\n", bad, vague, noac }
+  ' "${REQ_BODIES[@]}")
+
+  printf '%s\n' "$AC_OUT" | grep '^DETAIL|' | sed 's/^DETAIL|/    · /' || true
+
+  AC_SUM=$(printf '%s\n' "$AC_OUT" | grep '^SUM|' | tail -1)
+  AC_BAD=$(printf '%s' "$AC_SUM" | cut -d'|' -f2)
+  AC_VAGUE=$(printf '%s' "$AC_SUM" | cut -d'|' -f3)
+  AC_NOAC=$(printf '%s' "$AC_SUM" | cut -d'|' -f4-)
+
+  if [ -n "${AC_NOAC// /}" ]; then
+    warn "수용 기준(\`- 수용:\`)이 없는 요건:$AC_NOAC"
+  else
+    ok "모든 요건에 수용 기준 있음"
+  fi
+  if [ "${AC_BAD:-0}" -gt 0 ]; then
+    warn "문형 이탈 $AC_BAD건 — \`[조건]인 경우, 시스템은 [동작]해야 한다.\` (templates.md ★ 수용 기준 문형)"
+  else
+    ok "수용 기준 문형 준수"
+  fi
+  if [ "${AC_VAGUE:-0}" -gt 0 ]; then
+    warn "정량화되지 않은 표현 $AC_VAGUE건 — 수치로 바꾼다"
+  else
+    ok "정량화되지 않은 표현 없음"
+  fi
+fi
+
+# ============================================================
+# 6.9. 지목한 대상이 실재하나 · 채울 자리가 얼마나 남았나
+#
+# 실사용에서 나온 결함: POL 이 "시스템 메일 ① 본문 안내 문구를 삭제한다"고 지시하는데,
+# 그 문안이 사는 문서가 **없었다**. 지시는 있는데 대조할 대상이 없으니 반영됐는지 확인할 방법이
+# 없고, 검토도 그 구멍을 못 본다. 지시가 대상을 지목하고 있으면 최소한 그 대상이 실재하는지는
+# 기계가 볼 수 있다 — 아래 6.9-1 이 그것이다.
+#
+# 지목 자체가 없는 경우(위 사례의 원래 상태)는 기계가 잡지 못한다. 그건 문형으로 막는다:
+# `rules/methodology/templates.md` ★ 지시 문형 — 지시에는 대상 문서를 함께 적는다.
+# ============================================================
+section "6.9. 지목한 대상 · 채울 자리"
+
+# 6.9-1. 끊긴 문서 지목 — 본문이 가리키는 .md 가 실재하나 (앵커는 무시하고 파일만 본다)
+LINK_BAD=""
+LINK_N=0
+LINK_SEEN=""
+SCAN_ROOTS="docs"
+[ -f ROADMAP.md ] && SCAN_ROOTS="$SCAN_ROOTS ROADMAP.md"
+
+# 안 깐 팩이 소유한 문서는 '없는 게 정상'이다 — 그 팩을 깔면 §1 이 존재를 본다.
+# 여기서 실패로 올리면 core 만 쓰는 프로젝트가 늘 빨간불이 된다(§1 이 같은 이유로 팩을 갈라 본 것과 같은 판단).
+LINK_EXEMPT=""
+pack_installed decision-log docs/DECISIONS.md || LINK_EXEMPT="$LINK_EXEMPT|DECISIONS.md|"
+pack_installed spec-verify  docs/REVIEW.md    || LINK_EXEMPT="$LINK_EXEMPT|REVIEW.md|"
+while IFS= read -r hit; do
+  f="${hit%%:*}"
+  tgt="${hit#*:}"; tgt="${tgt#](}"; tgt="${tgt%)}"
+  case "$tgt" in http*|mailto:*|\#*|"") continue ;; esac
+  case "$tgt" in *.md|*.md\#*) ;; *) continue ;; esac
+  path="${tgt%%#*}"
+  case "$LINK_EXEMPT" in *"|$(basename "$path")|"*) continue ;; esac
+  key="$f>$path"
+  case "$LINK_SEEN" in *"|$key|"*) continue ;; esac
+  LINK_SEEN="$LINK_SEEN|$key|"
+  [ -e "$(dirname "$f")/$path" ] && continue
+  LINK_N=$((LINK_N+1))
+  [ "$LINK_N" -le 8 ] && LINK_BAD="$LINK_BAD
+    · $f → $path (없음)"
+done < <(grep -rHoE '\]\([^)]+\)' $SCAN_ROOTS 2>/dev/null || true)
+
+if [ "$LINK_N" -eq 0 ]; then
+  ok "본문이 지목한 문서 전부 실재"
+else
+  miss "실재하지 않는 문서를 지목한 곳 $LINK_N 건 — 지시의 대조 대상이 없다$LINK_BAD"
+  [ "$LINK_N" -gt 8 ] && printf '    · … 외 %d건\n' "$((LINK_N-8))"
+fi
+
+# 6.9-2. 채울 자리 표식 — '아직 안 정해짐'을 스스로 선언한 자리. 진행 중이면 정상이므로 경고만.
+#        손으로 세어 목록을 유지하면(POL 하단의 '마감 전 점검' 줄처럼) 반드시 어긋난다. 여기서 센다.
+# 대괄호 형태로 적는다 — `\(` 는 grep -E 에서는 통하지만 awk 가 경고를 뱉는다(§6.9-3 이 awk 다).
+PEND_RE='[(]협의 필요[)]|[(]협의중[)]|작성 대기|문구 미정|[(]미확인[)]|TBD'
+# 인라인 코드(`(협의 필요)`) 안의 표식은 **그 표식을 말하는 문장**이지 미정 자리가 아니다.
+# (안내 문서의 "해당 문서의 `(협의 필요)` 를 제거한다" 같은 줄) — 세기 전에 코드 스팬을 걷어낸다.
+PEND_N=0
+PEND_TOP=""
+while IFS= read -r f; do
+  n=$(sed 's/`[^`]*`//g' "$f" | grep -oE "$PEND_RE" 2>/dev/null | wc -l | tr -d ' ')
+  [ "${n:-0}" -eq 0 ] && continue
+  PEND_N=$((PEND_N + n))
+  PEND_TOP="$PEND_TOP$n $f
+"
+done < <(find docs -name '*.md' 2>/dev/null | sort)
+
+if [ "${PEND_N:-0}" -eq 0 ]; then
+  ok "채울 자리 표식 없음"
+else
+  warn "채울 자리 표식 ${PEND_N}건 — 진행 중이면 정상이나, 마감 전에는 0 이어야 한다"
+  printf '%s' "$PEND_TOP" | sort -rn | head -5 | sed 's/^/    · /'
+fi
+
+# 6.9-3. 확정했는데 채울 자리가 남은 요건 — 이건 진행 상태가 아니라 모순이다.
+#        approved 는 "이대로 넘어간다"는 뜻인데 본문에 미정이 남아 있으면 그 확정이 거짓이 된다.
+if [ ${#REQ_BODIES[@]} -gt 0 ]; then
+  APPROVED_PEND=$(awk -v re="$PEND_RE" '
+    function flush() { if (item != "" && st == "approved" && hit > 0) printf " %s(%d)", item, hit }
+    /^```/ { incode = !incode; next }
+    incode { next }
+    /^### REQ-/ { flush(); item = $2; st = ""; hit = 0; next }
+    item == "" { next }
+    /^- *status:/ { if ($0 ~ /status:[ ]*approved/) st = "approved"; next }
+    { line = $0; gsub(/`[^`]*`/, "", line); if (line ~ re) hit++ }
+    END { flush() }
+  ' "${REQ_BODIES[@]}")
+  if [ -n "${APPROVED_PEND// /}" ]; then
+    miss "확정(approved)됐는데 미정이 남은 요건:$APPROVED_PEND — 확정을 내리거나 미정을 채운다"
+  else
+    ok "확정된 요건에 미정 없음"
+  fi
+fi
+
+# ============================================================
+# 6.10. 미뤄 둔 일 (docs/BACKLOG.md)
+#   "이건 나중에"가 없던 일이 되지 않게 하는 자리. 여기서 보는 것은 딱 둘이다.
+#     · 꺼낼 신호가 있나 — 없으면 그 줄은 영원히 안 꺼내진다(할 일이 아니라 바람이다).
+#     · 너무 오래 열려 있지 않나 — 오래된 건 잊힌 게 아니라 **막혀 있는 것**이고, 그건 다른 처리가 필요하다.
+#   무엇을 미룰지는 판단이라 검사하지 않는다. 꺼낼 수 있는 형태인지만 본다.
+# ============================================================
+if [ -f docs/BACKLOG.md ]; then
+  section "6.10. 미뤄 둔 일 (BACKLOG)"
+  BL_OUT=$(awk -v today="$(date +%Y-%m-%d)" '
+    function days(s,   y,m,d,a) { split(s, a, "-"); y=a[1]+0; m=a[2]+0; d=a[3]+0
+                                  if (m < 3) { y--; m += 12 }
+                                  return int(365.25*y) + int(30.6001*(m+1)) + d }
+    BEGIN { open=0; nosig=""; badsig=""; noreason=""; stale=""; T=days(today) }
+    /^## 닫은 항목/ { closed=1 }
+    /^## 열린 항목/ { closed=0; next }
+    closed { next }
+    /^\| *BL-/ {
+      n=split($0, c, "|")
+      id=c[2]; what=c[3]; why=c[4]; sig=c[5]; when=c[6]; reg=c[7]
+      gsub(/^ +| +$/, "", id); gsub(/^ +| +$/, "", why)
+      gsub(/^ +| +$/, "", sig); gsub(/^ +| +$/, "", reg)
+      open++
+      if (sig == "") nosig = nosig " " id
+      else if (sig !~ /^(게이트:G[123]|검토|버전:.+|수신:.+|조건:.+)$/) badsig = badsig " " id "(" sig ")"
+      if (why == "") noreason = noreason " " id
+      if (reg ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && T - days(reg) > 90) stale = stale " " id
+    }
+    END { printf "%d|%s|%s|%s|%s\n", open, nosig, badsig, noreason, stale }
+  ' docs/BACKLOG.md)
+
+  BL_OPEN=$(printf '%s' "$BL_OUT" | cut -d'|' -f1)
+  BL_NOSIG=$(printf '%s' "$BL_OUT" | cut -d'|' -f2)
+  BL_BADSIG=$(printf '%s' "$BL_OUT" | cut -d'|' -f3)
+  BL_NOWHY=$(printf '%s' "$BL_OUT" | cut -d'|' -f4)
+  BL_STALE=$(printf '%s' "$BL_OUT" | cut -d'|' -f5)
+
+  if [ "${BL_OPEN:-0}" -eq 0 ]; then
+    ok "미뤄 둔 일 없음"
+  else
+    ok "미뤄 둔 일 ${BL_OPEN}건 (열린 항목)"
+  fi
+  if [ -n "${BL_NOSIG// /}" ]; then
+    miss "꺼낼 신호가 없는 항목:$BL_NOSIG — 신호 없는 줄은 영원히 안 꺼내진다(BACKLOG.md '신호' 표)"
+  fi
+  if [ -n "${BL_BADSIG// /}" ]; then
+    miss "신호 어휘 밖:$BL_BADSIG — 게이트:G1|G2|G3 · 검토 · 버전:{키} · 수신:{무엇} · 조건:{서술} 중 하나"
+  fi
+  if [ -n "${BL_NOWHY// /}" ]; then
+    miss "'왜 지금 안 하나'가 빈 항목:$BL_NOWHY — 이유 없는 항목은 다음 사람이 판단할 수 없다"
+  fi
+  if [ -n "${BL_STALE// /}" ]; then
+    warn "90일 넘게 열린 항목:$BL_STALE — 잊힌 게 아니라 막혀 있는 것이다. 꺼내거나, 안 하기로 하고 닫는다"
+  fi
+fi
+
+section "7. 프로젝트별 1초 검증"
 # 본 프로젝트의 빌드·테스트 명령을 여기에 추가한다. 예시:
 #   - npm test  /  pytest -q  /  go test ./...
 #   - cargo test  /  swift test --package-path Core
 # 그리고 외부 통신 0건 가드(TC-103)도 함께. 채워지면 위 warn 을 ok 로 바꾼다.
-warn '아직 미정 — `rules/commands.md` 에 빌드·테스트 명령 채우고 이 섹션에 호출 추가'
+if [ "$CODE_LAYER" = "1" ]; then
+  warn '아직 미정 — `rules/commands.md` 에 빌드·테스트 명령 채우고 이 섹션에 호출 추가'
+else
+  ok "기획 전용 프로젝트 — 빌드·테스트 검증 대상 없음"
+fi
 
 # ============================================================
 # 8. 화면설계서(designspec) 버전 정합 — 형상 관리 가드 (절차 B)
@@ -414,6 +681,15 @@ else
   done
 fi
 echo ""
+
+# ---- 프로젝트 고유 검사 ----
+# 킷은 이 파일을 만들기만 하고 이후로 건드리지 않는다. 프로젝트가 자기 검사를 여기에 적으면
+# 업그레이드가 지우지 않는다. (종전에는 이 파일 안에 직접 적었고, 그래서 업그레이드가 통째로 덮었다.)
+if [ -f scripts/check-project.sh ]; then
+  # shellcheck disable=SC1091
+  . scripts/check-project.sh
+  echo ""
+fi
 
 echo ""
 if [ "$FAIL" -eq 0 ]; then

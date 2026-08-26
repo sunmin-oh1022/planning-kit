@@ -20,7 +20,7 @@
 | `.claude/skills/release-cut/` | 절차 B 실행 스킬 |
 | `prototype/_template.designspec.html` | 화면설계서 템플릿 (표지·개요·개정이력·IA·공통정의 + page1/page2 스켈레톤) |
 | `prototype/build-all.sh` · `build-pdf.sh` | HTML → PDF 빌드 |
-| `prototype/화면설계서-가이드.md` | 제작 컨벤션 단일 진실 |
+| `prototype/designspec-guide.md` | 제작 컨벤션 단일 진실 |
 | `prototype/README.md` | 파일명·버전 매핑, 화면 크기 정책 |
 | `scripts/release-cut.sh` | 버전 라인 분기 자동화 |
 | `pack.yaml` | 팩 메타데이터 · 주입 슬롯 · 플레이스홀더 명세 |
@@ -47,9 +47,10 @@
 
 ## ⚠️ 알려진 함정
 
-**① 체크리스트가 두 곳에 존재한다 — SSOT는 change-management.md**
-완료 체크리스트가 `rules/methodology/change-management.md`와 `.claude/skills/*/SKILL.md` **양쪽에** 있다. 실행 시점에 실제로 읽히는 건 **스킬 쪽**이라, change-management만 고치면 규칙이 반만 작동.
-> **체크리스트를 바꿀 때는 반드시 둘 다 고친다.**
+**① 체크리스트는 한 곳에만 있다 — SSOT는 change-management.md** *(v0.7에서 정리됨)*
+완료 체크리스트의 사본이 스킬 쪽에도 있어 "둘 다 고쳐야" 했다. 지금은 스킬이 사본 없이
+`rules/methodology/change-management.md` § 완료 체크리스트를 읽어 확인한다.
+> **체크리스트는 change-management.md 만 고친다.**
 
 **② 파일명 규칙에 강결합돼 있다**
 `release-cut.sh`와 core의 `check-docs.sh §8`은 아래 네이밍을 전제로 동작한다:
