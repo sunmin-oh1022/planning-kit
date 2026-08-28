@@ -1,7 +1,9 @@
-# planning-kit — Claude 기획 코치 플러그인
+# Releasekit Plugin — Claude 기획 코치
 
 > Claude를 기획 코치로 만듭니다. 질문 몇 개에 답하면 프로젝트 폴더에 기획 문서 체계가 세팅되고,
 > 요구사항 정리부터 화면설계서까지 코치와 대화하며 만듭니다. 터미널·코딩 지식이 필요 없습니다.
+
+> 기술 ID·설치 파일명은 기존 호환성을 위해 `planning-kit`을 유지합니다. Releasekit Studio 연동 계약은 [제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
 
 ## 설치 (5분)
 

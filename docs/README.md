@@ -2,6 +2,8 @@
 
 > "우리 프로젝트는 core만 필요? core + designspec? 풀스택?" 을 3분 안에 정하는 가이드.
 
+> 제품 형상·Releasekit Studio 연동·Plugin 릴리스 영향도 판정은 [`PRODUCT-CONTRACT.md`](./PRODUCT-CONTRACT.md)를 따른다.
+
 ## 1. 항상 설치 — `core`
 
 기획 방법론(5대 원리·6 Phase)·9개 문서 템플릿·기본 규칙·정합성 스크립트. planning-kit을 쓰는 이상 core는 무조건 설치.

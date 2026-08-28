@@ -1,0 +1,119 @@
+# Releasekit Plugin ↔ Releasekit Studio 제품 계약
+
+> 이 문서는 Releasekit Plugin이 프로젝트 폴더에 남기고 Releasekit Studio가 소비하는 **외부 계약의 단일 진실**이다.
+> Plugin 릴리스마다 이 문서의 계약 목록과 변경분을 대조해 Studio 영향도를 판정한다.
+
+## 1. 제품명과 기술 ID
+
+| 구분 | 값 | 규칙 |
+| --- | --- | --- |
+| 사용자-facing 제품명 | **Releasekit Plugin** | 설치 안내·변경 이력·Studio UI에 쓴다. |
+| 연동 제품명 | **Releasekit Studio** | Plugin 산출물을 읽는 데스크톱 제품을 가리킨다. |
+| 기술 ID | `planning-kit` | 플러그인 매니페스트 `name`, `status.json` 의 `plugin.name`, 저장소·설치 호환성에서 유지한다. |
+| 패키지 파일 | `planning-kit.plugin` | 기존 설치·업데이트 경로를 위해 이름을 바꾸지 않는다. |
+
+**표시에는 Releasekit Plugin, 기계 비교에는 `planning-kit`을 쓴다.** 제품명 변경을 기술 ID 마이그레이션으로 확대하지 않는다.
+
+## 2. 계약 우선순위와 폴백
+
+1. Studio는 **프로젝트 루트만** 읽는다. Plugin 설치 경로나 개발 저장소를 뒤지지 않는다.
+2. `.planning/kit.json`은 설치 구성의 사실, `.planning/status.json`은 마지막 코치 브리핑의 관측값이다.
+3. `status.json`이 없거나 깨졌거나 낡았으면 Studio는 문서로 폴백 판정한다. 이 파일의 실패는 Plugin 사용 흐름을 막지 않는다.
+4. JSON의 알 수 없는 필드는 무시하고, 알 수 없는 enum은 `unknown`으로 다루며, 전체 프로젝트를 읽기 불가로 만들지 않는다.
+5. Markdown의 fenced code block은 작성 예시이며 **실제 요건·기능·검증 산출물로 세지 않는다.**
+
+## 3. Studio가 소비하는 외부 계약
+
+### 3.1 `.planning/kit.json` — 설치 구성
+
+`kit-install core|pack`이 각 작업을 성공한 뒤 원자적으로 교체한다. 프로젝트에 커밋하는 공유 파일이다.
+
+| 필드 | 타입·값 | Studio 해석 |
+| --- | --- | --- |
+| `kitVersion` | semver 문자열 | Releasekit Plugin 호환성 기준. |
+| `installedAt` | UTC ISO-8601 문자열 | 마지막 core/pack 성공 기록 시각. |
+| `packs` | 문자열 배열 | 설치된 **선택 팩**. `[]`는 누락이 아니라 “선택 팩 없음”인 정상값이다. `core`는 넣지 않는다. |
+| `track` | `lite` / `standard` / `large` | 설치된 문서 세트 규모. |
+| `codeLayer` | boolean | 코드 레이어 규칙의 설치 여부. |
+| `baselines` | `{relativePath: digest}` | Plugin 파일의 사용자 수정·업그레이드 충돌 판정용. Studio는 내용을 수정하지 않는다. |
+
+안정 팩 ID: `automation-hooks`, `confluence-sync`, `decision-log`, `designspec`, `spec-verify`, `ux-review`.
+
+### 3.2 `.planning/status.json` — 코치 브리핑
+
+`planning-coach`만 쓰며 로컬 전용이다. `schemaVersion: 1`의 외부 필드는 다음과 같다.
+
+| 필드 | 타입·값 | Studio 해석 |
+| --- | --- | --- |
+| `schemaVersion` | integer, 현재 `1` | 스키마 호환성 기준. |
+| `recordedAt` | UTC ISO-8601 | 관측 시각·stale 판정 기준. |
+| `stage.id` | `definition` / `requirements` / `screens` / `prototype` / `delivery` | Studio 단계 표시. |
+| `stage.reason` | string | 해당 단계로 본 이유. |
+| `nextAction.userText` | string | 버튼 라벨이자 코치에게 그대로 돌려보낼 명령형 완성 문장. |
+| `nextAction.why` | string | 다음 행동의 이유. |
+| `canDoNow` | string[], 최대 3개 권장 | 사용자가 바로 실행할 수 있는 명령형 문장. |
+| `openDecisions` | non-negative integer | 미결 결정 수. |
+| `session.endedAt`, `session.summary` | UTC ISO-8601, string | 마지막 세션 종료 기록. |
+| `plugin.name` | 항상 `planning-kit` | 사용자 표시명이 아닌 기술 ID. |
+| `plugin.version` | semver 문자열 | `kit.json.kitVersion`에서 읽는다. 추측하지 않는다. |
+
+`stage`, `nextAction`, `canDoNow` 중 최소 하나는 있어야 쓸 수 있는 기록이다. 개별 옵션 필드가 없다고 전체 형식 오류로 보지 않는다.
+
+### 3.3 Markdown 문서 구조·상태
+
+| 계약 | 안정 규칙 |
+| --- | --- |
+| 요건 본문 | `docs/REQ.md`, 대규모는 `docs/domains/**/REQ*.md`. 실제 항목은 코드블록 밖 `### REQ-...` 헤더. |
+| 요건 인덱스 | `docs/INDEX.md`. 실제 항목은 코드블록 밖 `| REQ-... |` 표 행. |
+| 기능 목록 | `docs/FEAT.md`, 도메인 분할은 `docs/FEAT-*.md`. 실제 기능은 코드블록 밖 `| FEAT-... |` 표 행. |
+| 화면 | `docs/screens/SCR-*.md` 또는 `docs/domains/**/SCR-*.md`. 파일명의 SCR ID가 식별자. |
+| 검증 | `docs/TC.md`, 도메인 분할 TC 문서. 실제 항목은 코드블록 밖 TC 헤더·표 행. |
+| 정책·플로우 | `docs/POL.md`, `docs/flows/FLOW-*.md`, 도메인 분할 문서. |
+| 파생 상태 | `ROADMAP.md`는 진척판이며 요건·일정의 단일 진실이 아니다. Studio는 REQ·INDEX·status를 우선한다. |
+
+- ID: `REQ|POL|SCR|TC|FLOW-###` 또는 도메인형 `REQ-{DOMAIN}-####` 등. FEAT는 `FEAT-##` / `FEAT-{DOMAIN}-##` 로컬 ID다.
+- REQ `status`: `draft`, `reviewed`, `approved`, `implementing`, `done`, `deprecated`.
+- REQ `priority`: `must`, `should`, `could`, `won't`(MoSCoW).
+- FEAT 상태: `확정`, `협의`, `보류`. 어휘를 Studio가 임의로 재정의하지 않는다.
+- 빈 표 행·플레이스홀더·fenced code block은 0건으로 세고, 문서가 있다는 이유만으로 작성 완료로 판정하지 않는다.
+
+### 3.4 검증 출력
+
+| 명령 | 기계 계약 | 주의 |
+| --- | --- | --- |
+| `bash scripts/check-docs.sh` | exit `0` = 통과, exit `1` = 실패. 마지막 요약은 `ALL GREEN` 또는 `FAILED — N 항목 실패`. | warning은 초기 기획 진행 신호일 수 있으며 exit code를 실패로 바꾸지 않는다. ANSI 색상 코드를 의미로 파싱하지 않는다. |
+| `kit-install doctor <project>` | exit `0` = 진단 실행 완료. | 표시 아이콘·한국어 문장은 사람용이며 안정 JSON API가 아니다. 설치 구성은 `kit.json`을 읽는다. |
+
+검증 출력의 요약 문구·exit code·warning 의미를 바꾸면 외부 계약 변경이다.
+
+## 4. Plugin 릴리스별 Studio 영향도
+
+여러 조건이 겹치면 가장 높은 등급을 적용한다.
+
+| 등급 | 판정 기준 | 필수 조치 |
+| --- | --- | --- |
+| **영향 없음** | 외부 계약 밖의 설명·내부 리팩터링·팩 내부 자산 변경. 경로·형식·상태·출력이 동일하다. | Plugin 단독 검증 + 영향도 기록. Studio 작업은 없다. |
+| **교차 검증 필요** | 계약은 호환되지만 새 옵션 필드·팩·warning·문서가 추가되거나, 파서가 접하는 형식을 유지한 채 구조를 정리한다. | 신규 설치본 + 이전 운영 프로젝트를 Studio 호환성 스크립트로 검증하고 결과를 기록한다. |
+| **Studio 수정 필요** | JSON 필드·타입·enum, 팩 ID, 문서 경로·표 행·헤더, 코드블록 제외 같은 파싱 의미, 단계 판정, 검증 exit·요약 의미가 바뀐다. | Studio가 구·신 Plugin 모두를 읽도록 수정한 뒤 교차 검증한다. 결과와 Studio 커밋·버전을 기록하고 배포 순서를 합의한다. |
+
+## 5. Plugin 릴리스 체크리스트
+
+버전을 올리거나 설치 파일을 만들기 **전**에 다음을 끝낸다.
+
+- [ ] 직전 Plugin 릴리스 대비 변경 파일을 목록화했다.
+- [ ] 변경이 §3의 `kit.json`, `status.json`, 문서 구조·상태, 팩 ID, 검증 출력에 닿는지 대조했다.
+- [ ] `영향 없음 / 교차 검증 필요 / Studio 수정 필요` 중 하나를 판정했다.
+- [ ] 신규 `kit-install core`로 `doctor`, `check-docs.sh`, 문서·상태 집계를 검증했다.
+- [ ] 기존 프로젝트 업그레이드가 사용자 문서를 보존하는지 검증했다.
+- [ ] `교차 검증 필요` 이상이면 Studio 호환성 스크립트를 신규·기존 픽스처에 실행했다.
+- [ ] `Studio 수정 필요`면 Studio 수정 상태·호환 범위·배포 순서를 확인했다.
+- [ ] 아래 영향도 이력에 근거(검증 명령·결과·양쪽 커밋 또는 버전)를 남겼다.
+- [ ] 영향도 판정과 교차 검증이 끝난 뒤에만 `VERSION` 상승·패키지 빌드·배포를 시작한다.
+
+## 6. 영향도 이력
+
+| Plugin | 판정 | 변경된 계약 | Studio 조치·교차 검증 | 결과·근거 |
+| --- | --- | --- | --- | --- |
+| 0.8.3 | **Studio 수정 필요** | 신규 `REQ.md`·`INDEX.md`·`FEAT.md`·`TC.md`의 실제 행을 비우고 작성 예시를 fenced code block으로 이동. `check-docs.sh`의 FEAT 행·참조도 코드블록 제외. | Studio 파서가 예시를 실데이터로 세지 않도록 수정 필요. Plugin 0.8.3 신규 설치본과 Studio 교차 검증 **완료**. | 2026-08-28: 신규 설치본 `REQ=0`, `INDEX=0`, `FEAT=0`, `TC=0`; Studio는 첫 요구사항 정리를 제안하고 작업 지시서를 제안하지 않음; `doctor` 정상; `check-docs.sh` ALL GREEN; 예시 REQ만 근거로 둔 실제 FEAT는 끊긴 참조로 실패. Plugin 소스 `de37600`, `514535b`; 배포 `e97d42d`. |
+
+후속 Studio 호환성 기록에 스크립트·Studio 커밋이 추가되면 이 행의 근거 칸에 연결한다. Plugin 측 판정은 이 문서가 계속 보관한다.

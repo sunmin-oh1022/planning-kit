@@ -3,6 +3,9 @@
 > `servicekit`(구 releasekit)의 후속. 하나의 모놀리식 킷 대신 **항상 필요한 core + 선택 가능한 packs** 구조로 재편.
 > 관계: `planning-kit = servicekit` (동일 방법론·5대 원리·6 Phase). 다른 점 = 팩 단위로 골라 설치.
 
+사용자-facing 플러그인 제품명은 **Releasekit Plugin**이며, `planning-kit`은 설치 호환성을 위한 기술 ID로 유지한다.
+Releasekit Studio와의 외부 계약·릴리스 영향도 판정은 [`docs/PRODUCT-CONTRACT.md`](./docs/PRODUCT-CONTRACT.md)가 단일 진실이다.
+
 ## 왜 이렇게 나눴나 (배경)
 
 servicekit·releasekit·designspec-kit이 각자 자라며 발생한 3가지 문제 해결:
@@ -37,7 +40,8 @@ planning-kit/
 │
 └── docs/                        ← 킷 자체의 안내
     ├── README.md                (설치 결정 가이드)
-    └── PACKS.md                 (팩 카탈로그)
+    ├── PACKS.md                 (팩 카탈로그)
+    └── PRODUCT-CONTRACT.md      (Releasekit Plugin ↔ Studio 외부 계약·릴리스 영향도)
 ```
 
 ## 설치
