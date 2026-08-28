@@ -4,6 +4,7 @@
 > 요구사항 정리부터 화면설계서까지 코치와 대화하며 만듭니다. 터미널·코딩 지식이 필요 없습니다.
 
 > 기술 ID·설치 파일명은 기존 호환성을 위해 `planning-kit`을 유지합니다. Releasekit Studio 연동 계약은 [제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
+> 현재 정식 버전은 **1.0.0**이며, 설치 패키지에도 제품 계약이 `docs/PRODUCT-CONTRACT.md`로 포함됩니다.
 
 ## 설치 (5분)
 
@@ -23,6 +24,11 @@
 ---
 
 ## 버전 히스토리
+
+### v1.0.0 (2026-08-28)
+- **Releasekit Plugin 정식 릴리스.** 사용자-facing 제품명을 확정하되 기술 ID `planning-kit`과 설치 파일명 `planning-kit.plugin`은 기존 호환성을 위해 유지합니다.
+- Releasekit Studio가 소비하는 JSON·Markdown·상태값·팩 ID·검증 출력의 의미는 0.8.3과 동일합니다.
+- 제품 계약과 릴리스별 Studio 영향도 체크리스트를 설치 패키지의 `docs/PRODUCT-CONTRACT.md`에 포함합니다. 패키지 구성 추가에 따른 영향도는 **교차 검증 필요**입니다.
 
 ### v0.6.0 (2026-08-19)
 - **⚠️ 배포 사고 수정 — 신규 프로젝트에 킷 저자의 작업 일지가 복사되던 문제.** `kit-install core` 가 `core/` 를 통째로 복사하는데 `core/DEVLOG.md` 에 킷 자신의 개발 기록(2026-06~07)이 들어 있어, 세팅하는 모든 프로젝트가 남의 일지를 받고 있었다. gitignore 는 커밋만 막을 뿐 파일 생성을 막지 않아 드러나지 않았다. 저자 기록을 저장소 루트로 분리하고 `core/DEVLOG.md` 는 빈 템플릿으로 되돌렸다.

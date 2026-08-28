@@ -5,6 +5,7 @@
 
 사용자-facing 플러그인 제품명은 **Releasekit Plugin**이며, `planning-kit`은 설치 호환성을 위한 기술 ID로 유지한다.
 Releasekit Studio와의 외부 계약·릴리스 영향도 판정은 [`docs/PRODUCT-CONTRACT.md`](./docs/PRODUCT-CONTRACT.md)가 단일 진실이다.
+현재 정식 릴리스는 **1.0.0**이다. 설치 패키지에도 제품 계약이 `docs/PRODUCT-CONTRACT.md` 경로로 포함된다.
 
 ## 왜 이렇게 나눴나 (배경)
 
@@ -104,7 +105,7 @@ python3 "$KIT"/tools/kit-install doctor "$PROJECT"
 | `servicekit/.claude/workflows/spec-verify-loop.js` | `packs/spec-verify/.claude/workflows/` |
 | `servicekit/.claude/hooks/*.py` | `packs/automation-hooks/.claude/hooks/` |
 
-## 현재 상태 (2026-07-29 · v1.0 초기 릴리스)
+## 현재 상태 (2026-08-28 · Releasekit Plugin 1.0.0 정식 릴리스)
 
 - [x] releasekit 아카이브 (`.archive/releasekit-2026-06-30/`)
 - [x] core/ 뼈대 + servicekit 코어 파일 이식
