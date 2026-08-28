@@ -114,6 +114,6 @@
 
 | Plugin | 판정 | 변경된 계약 | Studio 조치·교차 검증 | 결과·근거 |
 | --- | --- | --- | --- | --- |
-| 0.8.3 | **Studio 수정 필요** | 신규 `REQ.md`·`INDEX.md`·`FEAT.md`·`TC.md`의 실제 행을 비우고 작성 예시를 fenced code block으로 이동. `check-docs.sh`의 FEAT 행·참조도 코드블록 제외. | Studio 파서가 예시를 실데이터로 세지 않도록 수정 필요. Plugin 0.8.3 신규 설치본과 Studio 교차 검증 **완료**. | 2026-08-28: 신규 설치본 `REQ=0`, `INDEX=0`, `FEAT=0`, `TC=0`; Studio는 첫 요구사항 정리를 제안하고 작업 지시서를 제안하지 않음; `doctor` 정상; `check-docs.sh` ALL GREEN; 예시 REQ만 근거로 둔 실제 FEAT는 끊긴 참조로 실패. Plugin 소스 `de37600`, `514535b`; 배포 `e97d42d`. |
+| 0.8.3 | **Studio 수정 필요** | 신규 `REQ.md`·`INDEX.md`·`FEAT.md`·`TC.md`의 실제 행을 비우고 작성 예시를 fenced code block으로 이동. `check-docs.sh`의 FEAT 행·참조도 코드블록 제외. | Studio 파서가 예시를 실데이터로 세지 않도록 수정 필요. Plugin 0.8.3 신규 설치본과 Studio 교차 검증 **완료**. | 2026-08-28: 신규 설치본 `REQ=0`, `INDEX=0`, `FEAT=0`, `TC=0`; Studio는 첫 요구사항 정리를 제안하고 작업 지시서를 제안하지 않음; `doctor` 정상; `check-docs.sh` ALL GREEN; 예시 REQ만 근거로 둔 실제 FEAT는 끊긴 참조로 실패. Plugin 소스 `de37600`, `514535b`; 배포 `e97d42d`; Studio 호환성 게이트·0.8.3 대응 `b78cfc5`. |
 
 후속 Studio 호환성 기록에 스크립트·Studio 커밋이 추가되면 이 행의 근거 칸에 연결한다. Plugin 측 판정은 이 문서가 계속 보관한다.
