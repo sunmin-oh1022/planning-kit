@@ -9,6 +9,7 @@
   python3 tools/build-plugin --check    # 조립·검증만, zip 생략
 """
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -28,6 +29,19 @@ KIT_PAYLOAD = [
 ]
 
 EXCLUDE = {".DS_Store", "__pycache__", ".build", "dist"}
+
+
+def without_fenced_blocks(text: str) -> str:
+    """Markdown fenced code blocks are examples, not installed project data."""
+    out = []
+    in_block = False
+    for line in text.splitlines():
+        if line.startswith("```"):
+            in_block = not in_block
+            continue
+        if not in_block:
+            out.append(line)
+    return "\n".join(out)
 
 
 def copytree(src: Path, dst: Path):
@@ -84,6 +98,23 @@ def validate(build: Path) -> list:
     ki = build / "kit/tools/kit-install"
     if ki.is_file() and "def " not in ki.read_text(encoding="utf-8", errors="ignore"):
         errors.append("kit-install 내용 이상")
+
+    # 신규 설치본은 산출물 0건으로 시작해야 한다. 작성 예시가 일반 마크다운 표·헤더로
+    # 남으면 ReleaseKit Studio 같은 소비자가 실제 요건·기능으로 세고 다음 Phase 제안을 앞당긴다.
+    docs = build / "kit/core/docs"
+    template_contract = {
+        "REQ.md 본문 요건": (docs / "REQ.md", r"^### REQ-(?:[A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4}\b"),
+        "INDEX.md 요건 행": (docs / "INDEX.md", r"^\|\s*REQ-(?:[A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4}\s*\|"),
+        "FEAT.md 기능 행": (docs / "FEAT.md", r"^\|\s*FEAT-[A-Za-z0-9-]+\s*\|"),
+        "TC.md 검증 행": (docs / "TC.md", r"^\|\s*TC-(?:[A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4}\s*\|"),
+    }
+    for label, (path, pattern) in template_contract.items():
+        if not path.is_file():
+            continue
+        live = without_fenced_blocks(path.read_text(encoding="utf-8"))
+        count = len(re.findall(pattern, live, flags=re.MULTILINE))
+        if count:
+            errors.append(f"기본 템플릿에 {label} {count}건 — 작성 예시는 fenced code block 안에 둔다")
     return errors
 
 

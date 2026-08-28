@@ -619,10 +619,10 @@ feat_ref_exists() {
         [ -f "$f" ] && return 0
       done
       return 1 ;;
-    REQ-*) grep -rqs --include='*.md' -- "$rid" docs/REQ.md docs/INDEX.md docs/domains 2>/dev/null ;;
-    POL-*) grep -rqs --include='*.md' -- "$rid" docs/POL.md docs/domains 2>/dev/null ;;
-    TC-*)  grep -rqs --include='*.md' -- "$rid" docs/TC.md docs/domains 2>/dev/null ;;
-    DEC-*) grep -qs -- "$rid" docs/DECISIONS.md 2>/dev/null ;;
+    REQ-*) extract_ids REQ "${REQ_FILES[@]}" | grep -qxF -- "$rid" ;;
+    POL-*) extract_ids POL "${POL_FILES[@]}" | grep -qxF -- "$rid" ;;
+    TC-*)  extract_ids TC  "${TC_FILES[@]}"  | grep -qxF -- "$rid" ;;
+    DEC-*) strip_code_blocks docs/DECISIONS.md | grep -qF -- "$rid" ;;
     *)     return 0 ;;
   esac
 }
@@ -658,7 +658,7 @@ else
         esac
         BROKEN=$((BROKEN+1))
       fi
-    done <<< "$(grep -oE '\b(REQ|POL|SCR|DEC|TC)-[A-Z]*-?[0-9]+' "$ff" | sort -u)"
+    done <<< "$(strip_code_blocks "$ff" | grep -oE '\b(REQ|POL|SCR|DEC|TC)-[A-Z]*-?[0-9]+' | sort -u)"
 
     if [ "$CHECKED" -eq 0 ]; then
       warn "$flabel 참조 ID 0개 — 아직 양식 상태이거나, 파생물이 원본을 가리키지 않는다(근거 ID 표기 필요·templates.md ③⁺-3)"
@@ -668,8 +668,9 @@ else
 
     # 3) 근거 없는 기능 행 — 요건 누락 신호 (templates.md ③⁺-3)
     #    기능 행 = '| FEAT-…' 로 시작하는 표 행. 근거 칸에 REQ 가 없으면 지어낸 기능이거나 REQ 미작성.
-    NOREQ=$(grep -cE '^\|[[:space:]]*FEAT-[A-Za-z0-9-]+[[:space:]]*\|' "$ff" 2>/dev/null || true)
-    WITHREQ=$(grep -E '^\|[[:space:]]*FEAT-[A-Za-z0-9-]+[[:space:]]*\|' "$ff" 2>/dev/null | grep -cE 'REQ-[A-Z]*-?[0-9#]+' || true)
+    FEAT_ROWS=$(strip_code_blocks "$ff" | grep -E '^\|[[:space:]]*FEAT-[A-Za-z0-9-]+[[:space:]]*\|' || true)
+    NOREQ=$(printf '%s\n' "$FEAT_ROWS" | grep -c . || true)
+    WITHREQ=$(printf '%s\n' "$FEAT_ROWS" | grep -cE 'REQ-[A-Z]*-?[0-9#]+' || true)
     ROWS=${NOREQ:-0}; HAVE=${WITHREQ:-0}
     if [ "$ROWS" -eq 0 ]; then
       warn "$flabel 기능 행 0개 — 아직 기능 목록 미작성(요건 분석 후 templates.md ③⁺ 절차로 파생)"

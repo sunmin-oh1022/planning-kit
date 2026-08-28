@@ -14,14 +14,17 @@
 ## 기능 요건
 | ID | 제목 | 도메인 | 상태 | 우선순위 | 마일스톤 | 소유자 | 라벨 | 파일 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | 키워드 검색 | - | approved | must | mvp | *(TODO)* | #performance | [REQ.md#req-001](./REQ.md#req-001--키워드-검색) |
+|  |  |  |  |  |  |  |  |  |
 
 ## 비기능 요건
 | ID | 제목 | 도메인 | 상태 | 우선순위 | 마일스톤 | 소유자 | 라벨 | 파일 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| REQ-101 | 스크린리더 지원 | - | approved | must | mvp | *(TODO)* | #accessibility | [REQ.md#req-101](./REQ.md#req-101--스크린리더-지원) |
-| REQ-102 | 응답 0.1초 | - | approved | must | mvp | *(TODO)* | #performance | [REQ.md#req-102](./REQ.md#req-102--응답-01초) |
-| REQ-103 | 외부 통신 0 | - | approved | must | mvp | *(TODO)* | #security | [REQ.md#req-103](./REQ.md#req-103--외부-통신-0) |
+|  |  |  |  |  |  |  |  |  |
+
+작성 예시(아래는 실제 요건으로 집계되지 않는 코드블록이다):
+```markdown
+| REQ-001 | 키워드 검색 | - | approved | must | mvp | @owner | #performance | [REQ.md#req-001](./REQ.md#req-001--키워드-검색) |
+```
 
 ## Deprecated (결번 유지 — 재사용 금지)
 | ID | 제목 | 폐기 일자 | 후속 ID | 사유 |

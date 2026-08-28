@@ -33,15 +33,19 @@
 ## 기능 요건 — 본문 표 (소·중규모)
 | 요건 ID | 구분 | 요구사항명 | 상세 | 우선순위 | 상태 | 마일스톤 | 관련 화면·정책 | 검증(TC) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| *REQ-001* | *기능* | *키워드 검색* | *키워드 2자+ 입력 시 0.3초 내 결과 노출* | *must* | *approved* | *mvp* | *SCR-001 / POL-001* | *TC-001* |
 |  |  |  |  |  |  |  |  |  |
 
+작성 예시(아래는 실제 요건으로 집계되지 않는 코드블록이다):
+```markdown
+| REQ-001 | 기능 | 키워드 검색 | 키워드 2자+ 입력 시 0.3초 내 결과 노출 | must | approved | mvp | SCR-001 / POL-001 | TC-001 |
+
 ### REQ-001 — 키워드 검색
-- status: approved · priority: must · milestone: mvp · owner: *(TODO)*
+- status: approved · priority: must · milestone: mvp · owner: @owner
 - labels: #performance
 - related: SCR-001, POL-001, TC-001
 - 수용: 검색어가 2자 이상인 경우, 시스템은 0.3초 이내에 결과 목록을 노출해야 한다.
 - 상세: *키워드 2자+ 입력 시 0.3초 내 결과 노출. glossary의 '키워드' 정의를 따른다.*
+```
 
 ## 비기능 요건
 > ★ **비기능 요건의 단일 진실은 여기다.** `PRD.md` 는 분류 체크만 하고 값을 갖지 않는다.
@@ -49,27 +53,18 @@
 
 | 요건 ID | 구분 | 요구사항명 | 상세 | 우선순위 | 상태 | 마일스톤 | 관련 화면·정책 | 검증(TC) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| *REQ-101* | *접근성* | *스크린리더 지원* | *모든 셀이 의미 있는 순서로 읽힘* | *must* | *approved* | *mvp* | *(전역)* | *TC-102* |
-| *REQ-102* | *성능* | *응답 0.1초* | *주요 동작 0.1초 이내 UI 반영* | *must* | *approved* | *mvp* | *(전역)* | *TC-101* |
-| *REQ-103* | *보안* | *외부 통신 0* | *빌드에 네트워크 코드 0건* | *must* | *approved* | *mvp* | *(전역)* | *TC-103* |
+|  |  |  |  |  |  |  |  |  |
+
+작성 예시:
+```markdown
+| REQ-101 | 접근성 | 스크린리더 지원 | 모든 셀이 의미 있는 순서로 읽힘 | must | approved | mvp | (전역) | TC-102 |
 
 ### REQ-101 — 스크린리더 지원
-- status: approved · priority: must · milestone: mvp · owner: *(TODO)*
+- status: approved · priority: must · milestone: mvp · owner: @owner
 - labels: #accessibility
 - related: TC-102
 - 수용: 스크린리더가 켜진 상태이면, 시스템은 결과 카드의 상품명·가격·평점을 그 순서로 읽히도록 라벨을 제공해야 한다.
-
-### REQ-102 — 응답 0.1초
-- status: approved · priority: must · milestone: mvp · owner: *(TODO)*
-- labels: #performance
-- related: TC-101
-- 수용: 검색 요청을 받은 경우, 시스템은 0.1초 이내에 첫 응답을 반환해야 한다.
-
-### REQ-103 — 외부 통신 0
-- status: approved · priority: must · milestone: mvp · owner: *(TODO)*
-- labels: #security
-- related: TC-103
-- 수용: 앱이 실행 중인 경우, 시스템은 외부 네트워크 요청을 0건 발생시켜야 한다.
+```
 
 > '관련 화면·정책'이 비어 있으면 그 요건은 아직 화면/정책 미정 — 마감 전 채운다.
 > 본 파일의 모든 항목은 [INDEX.md](./INDEX.md) 에 한 줄씩 미러되어야 한다.
