@@ -86,6 +86,9 @@ def validate(build: Path) -> list:
     for src, dst in KIT_PAYLOAD:
         if not (build / dst).exists():
             errors.append(f"페이로드 누락: {dst}")
+    for rel in ("kit/core/DEVLOG.md", "kit/core/SHARE.md"):
+        if not (build / rel).is_file():
+            errors.append(f"신규 프로젝트용 빈 기록 템플릿 누락: {rel}")
     vf = build / "kit/VERSION"
     if not vf.is_file():
         errors.append("kit/VERSION 없음 — kit-install 이 버전을 못 읽는다")
