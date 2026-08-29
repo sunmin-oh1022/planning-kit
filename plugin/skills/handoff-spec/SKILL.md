@@ -7,6 +7,8 @@ description: >
   라고 말하거나, 정리된 요건·화면을 외부 개발사·개발팀에 전달해 착수시키려 할 때 사용한다.
   기능 하나(FEAT 행 또는 REQ 묶음)를 받아 근거 요건·수용 기준·화면·정책·검증 기준·범위 밖을
   한 문서로 묶는다. 기능 목록 자체를 뽑는 것은 requirements-intake, 진행 재개는 planning-coach 소관.
+metadata:
+  version: "0.1.0"
 ---
 
 # 작업 지시서 생성

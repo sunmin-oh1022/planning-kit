@@ -4,7 +4,7 @@
 > 요구사항 정리부터 화면설계서까지 코치와 대화하며 만듭니다. 터미널·코딩 지식이 필요 없습니다.
 
 > 기술 ID·설치 파일명은 기존 호환성을 위해 `planning-kit`을 유지합니다. Releasekit Studio 연동 계약은 [제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
-> 현재 정식 버전은 **1.0.0**이며, 설치 패키지에도 제품 계약이 `docs/PRODUCT-CONTRACT.md`로 포함됩니다.
+> 현재 정식 버전은 **1.0.1**이며, 설치 패키지에도 제품 계약이 `docs/PRODUCT-CONTRACT.md`로 포함됩니다.
 
 ## 설치 (5분)
 
@@ -24,6 +24,11 @@
 ---
 
 ## 버전 히스토리
+
+### v1.0.1 (2026-08-29)
+- `handoff-spec` 스킬의 버전 메타데이터를 다른 코치 스킬과 동일한 형식으로 맞춰습니다.
+- 실제로는 평가되지 않던 팩 `requires` 선언을 제거해, 표시된 약속과 설치 동작이 어긋나지 않게 했습니다.
+- 외부 계약과 설치 동작은 유지되며, Releasekit Studio 영향도는 **영향 없음**입니다.
 
 ### v1.0.0 (2026-08-28)
 - **Releasekit Plugin 정식 릴리스.** 사용자-facing 제품명을 확정하되 기술 ID `planning-kit`과 설치 파일명 `planning-kit.plugin`은 기존 호환성을 위해 유지합니다.

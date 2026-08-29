@@ -2,8 +2,6 @@ name: designspec
 version: 1.0.0
 description: 화면설계서(HTML → PDF) 파이프라인 + 형상관리 (절차 A · 버전 업데이트, 절차 B · 릴리스 컷)
 authors: [ria.sunmin]
-requires:
-  core: ">=1.0"
 
 # 이 팩이 프로젝트에 설치될 때 복사되는 파일 (상대경로 기준: 팩 루트 → 프로젝트 루트)
 files:

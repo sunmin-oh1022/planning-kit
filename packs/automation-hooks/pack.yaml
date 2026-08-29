@@ -2,8 +2,6 @@ name: automation-hooks
 version: 1.0.0
 description: 위험 동작 차단(PreToolUse) · 편집 직후 정합성 자동 검증(PostToolUse) · 종료 시 DEVLOG 유도(Stop) 3종 훅
 authors: [ria.sunmin]
-requires:
-  core: ">=1.0"
 recommends:
   designspec: ">=1.0"  # pre-danger-guard가 designspec의 형상관리 불변식(동결본·.baseline/) 을 검사. designspec 팩 없어도 동작하나 실효 최대는 designspec과 함께.
 

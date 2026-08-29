@@ -2,8 +2,6 @@ name: confluence-sync
 version: 1.0.0
 description: 로컬 docs를 Confluence 위키에 동기화하는 유틸 팩 (독립 · 주입 슬롯 없음)
 authors: [ria.sunmin]
-requires:
-  core: ">=1.0"
 
 files:
   - src: scripts/sync.sh

@@ -2,8 +2,6 @@ name: spec-verify
 version: 1.0.0
 description: 마감 전 문서 셀프 검토 자동화 — 단일 패스(spec-self-review) + 멀티에이전트 교차검증(spec-verify-loop) + 의도 캡처(intent-capture)
 authors: [ria.sunmin]
-requires:
-  core: ">=1.0"
 
 files:
   - src: .claude/skills/spec-self-review/SKILL.md

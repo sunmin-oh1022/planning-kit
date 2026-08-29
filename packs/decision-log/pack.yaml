@@ -2,8 +2,6 @@ name: decision-log
 version: 1.0.0
 description: 의사결정 단일 로그(DECISIONS.md) + 회의록 원본 보관 규칙(docs/meetings/) + 회의록→로그 동기화 스킬(decision-sync)
 authors: [ria.sunmin]
-requires:
-  core: ">=1.0"
 
 files:
   - src: .claude/skills/decision-sync/SKILL.md

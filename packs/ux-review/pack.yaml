@@ -2,8 +2,6 @@ name: ux-review
 version: 1.0.0
 description: 이론 기반(Norman·UCSD·감성디자인) UX 검토 스킬 — 개념 층 + 플로우 층
 authors: [ria.sunmin]
-requires:
-  core: ">=1.0"
 recommends:
   # 플로우 층 리뷰가 활성되려면 core rules/ux/flows/ 가 채워져 있어야 함 (core에 포함)
 
