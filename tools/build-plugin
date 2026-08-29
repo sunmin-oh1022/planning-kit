@@ -145,6 +145,24 @@ def sync_version() -> str:
     return ver
 
 
+def sync_marketplace(ver: str):
+    """로컬 마켓플레이스 사본(dist/marketplace/planning-kit)을 이번 빌드로 교체한다.
+
+    이 폴더는 .plugin 과 같은 조립 결과를 푼 사본일 뿐이다. 빌드와 함께 갱신하지 않으면
+    `.plugin` 은 최신인데 마켓플레이스 설치만 옛 버전이 깔리는 형상 어긋남이 생긴다.
+    marketplace.json(손으로 쓴 래퍼)은 건드리지 않는다."""
+    mp = DIST / "marketplace"
+    manifest = mp / ".claude-plugin" / "marketplace.json"
+    if not manifest.is_file():
+        print(f"  마켓플레이스 래퍼 없음 — 사본 갱신 생략 ({manifest.relative_to(REPO)})")
+        return
+    target = mp / "planning-kit"
+    if target.exists():
+        shutil.rmtree(target)
+    copytree(BUILD, target)
+    print(f"✓ 마켓플레이스 사본 갱신: {target.relative_to(REPO)} (v{ver})")
+
+
 def main():
     check_only = "--check" in sys.argv
     ver = sync_version()
@@ -180,6 +198,8 @@ def main():
                 zf.write(p, p.relative_to(BUILD))
     size_kb = out.stat().st_size / 1024
     print(f"✓ 패키징 완료: {out.relative_to(REPO)} ({size_kb:.0f} KB)")
+
+    sync_marketplace(ver)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,9 @@ dist/
 # 볼트 노트(obsidian/**.md)는 커밋한다.
 obsidian/.obsidian/workspace.json
 
+# Cowork 가 세션마다 자동 생성하는 에이전트 지침 스텁 — 저장소 형상이 아니다.
+AGENTS.md
+
 # macOS
 .DS_Store
 
