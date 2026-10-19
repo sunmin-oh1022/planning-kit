@@ -100,3 +100,10 @@
 - `prototype/build-pdf.sh` · `build-all.sh` — PDF 렌더/일괄 빌드
 - `prototype/README.md` — 이 프로젝트의 구체 적용·버전 매핑·진척
 - `[USER]/[ADMIN] 화면설계서.designspec.html` — 채워진 실제 예시
+
+## 1.1 팝업·배포 검사
+팝업 원본 명세는 `rules/methodology/popup-spec.md`, 대조와 검사 실행은
+`prototype/popup-audit-guide.md`를 따른다. 팝업마다 목업과 상세 명세를 연결한다.
+복잡한 팝업은 화면과 같은 목업/상세 페이지를 추가하고 단순 확인창은 부모 화면에 인라인으로
+정의할 수 있다. 어느 쪽이든 진입·필드(N/A 가능)·버튼·검증·결과·상태와 근거가 필요하다.
+일상 검사와 배포 준비 검사는 분리하며 기존 문서의 자동 변환은 하지 않는다.

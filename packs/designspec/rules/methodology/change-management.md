@@ -103,3 +103,9 @@ designspec 안 `vX.Y` 를 일괄 치환(`sed s/vX.Y/vX.Z/g`)하면 역사 기록
 > designspec만 고치고 docs에 아직 반영하지 않은 변경을 **한 줄씩 즉시 기록**한다. 절차 A에서 소진한다.
 
 - (없음)
+
+## 1.1 읽기 전용 배포 준비 검사
+절차 A의 배포본 준비 후, 절차 B의 원본 변경 전에 `prototype/popup-audit-guide.md`의
+`check-designspec.py --release`를 실행한다. 검사만 요청하면 절차 B나 baseline 복구를 실행하지 않는다.
+미확인/누락은 수정 후보로 보고한다. 배포 후보 PDF는 `build-designspec.py`로 새 경로에 생성해
+빌드 근거를 남긴다. 과거 동결본과 확정 개정이력은 보존한다.

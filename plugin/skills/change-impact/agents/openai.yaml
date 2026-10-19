@@ -1,0 +1,4 @@
+interface:
+  display_name: "기획 변경 영향 분석"
+  short_description: "반영할 기획과 개발 형상의 차이·예상 영향·확인 질문을 근거와 연결"
+  default_prompt: "Use $change-impact to analyze this planning update against the current development source and produce a local impact report."

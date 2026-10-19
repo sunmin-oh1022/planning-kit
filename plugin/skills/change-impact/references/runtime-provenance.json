@@ -1,0 +1,27 @@
+{
+  "source": "Releasekit Collaboration/tools/change-impact",
+  "profile": "change-impact/0.1",
+  "files": [
+    {
+      "path": "core.mjs",
+      "sha256": "e0e88c921317f9fd089963f7515807660e5200c4a7f3b14745f0b21caabf2c35"
+    },
+    {
+      "path": "cli.mjs",
+      "sha256": "733a95070495c157e2b7a4018ebc406b42a37203321ba45a6eb04393b64ccdf0"
+    },
+    {
+      "path": "prepare.mjs",
+      "sha256": "0ae229d84f6e9233a3b0ca00c0246ef31a9fe1951e40c1f67bce1f197eea0a62"
+    },
+    {
+      "path": "development-report.mjs",
+      "sha256": "bdc05f81219bd5111dd3fe8259e3880badd71eb7e90528c0c834e4725fc878d0"
+    },
+    {
+      "path": "collect-reply.mjs",
+      "sha256": "89291daa59239b42e0a7aa28cc352762a6f35b88c3eeada9c0e475c8cef3c5fd"
+    }
+  ],
+  "additionalSource": "Releasekit Collaboration/tools/development-report (로컬 import 경로 조정)"
+}

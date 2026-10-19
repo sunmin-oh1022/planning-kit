@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "scope": {
+    "targets": [
+      "REPLACE_WITH_SCREEN_ROLE_STATE"
+    ],
+    "method": "",
+    "excluded": [],
+    "review": {
+      "ref": "docs/popup-review.md#review",
+      "sha256": "REPLACE_WITH_SHA256",
+      "method": "브라우저에서 진입 경로와 각 동작 실행; SCR·목업 대조",
+      "checkedAt": "REPLACE_WITH_ACTUAL_TIME"
+    }
+  },
+  "sources": [
+    "prototype/example.html"
+  ],
+  "inputHashes": {},
+  "popups": [
+    {
+      "key": "register-dialog:default",
+      "prototype": "prototype/example.html#register-dialog",
+      "spec": "docs/screens/SCR-001.md#popup-entry",
+      "mockup": "prototype/example.designspec.html#register-dialog-mockup",
+      "definition": {
+        "entry": "docs/screens/SCR-001.md#popup-entry",
+        "fields": "docs/screens/SCR-001.md#popup-fields",
+        "buttons": "docs/screens/SCR-001.md#popup-buttons",
+        "validation": "docs/screens/SCR-001.md#popup-validation",
+        "result": "docs/screens/SCR-001.md#popup-result",
+        "states": "docs/screens/SCR-001.md#popup-states"
+      },
+      "implementation": {
+        "status": "unverified",
+        "environment": "",
+        "version": "",
+        "evidence": {}
+      },
+      "openQuestions": [],
+      "behaviors": {
+        "scroll": {
+          "status": "unverified",
+          "policy": "docs/screens/SCR-001.md#popup-policy",
+          "evidence": {}
+        },
+        "close": {
+          "status": "unverified",
+          "policy": "docs/screens/SCR-001.md#popup-policy",
+          "evidence": {}
+        },
+        "focus": {
+          "status": "unverified",
+          "policy": "docs/screens/SCR-001.md#popup-policy",
+          "evidence": {}
+        },
+        "duplicateSubmit": {
+          "status": "unverified",
+          "policy": "docs/screens/SCR-001.md#popup-policy",
+          "evidence": {}
+        },
+        "errorInput": {
+          "status": "unverified",
+          "policy": "docs/screens/SCR-001.md#popup-policy",
+          "evidence": {}
+        }
+      }
+    }
+  ],
+  "release": {
+    "version": "v1.1",
+    "source": "prototype/example.designspec.html",
+    "frozen": "prototype/example_v1.1.html",
+    "pdf": "prototype/example_v1.1.pdf",
+    "receipt": "prototype/example_v1.1.pdf.build.json",
+    "revision": "prototype/example.designspec.html#revision-v1-1",
+    "revisionReview": {
+      "ref": "docs/popup-review.md#review",
+      "sha256": "REPLACE_WITH_SHA256",
+      "method": "브라우저에서 진입 경로와 각 동작 실행; SCR·목업 대조",
+      "checkedAt": "REPLACE_WITH_ACTUAL_TIME"
+    }
+  }
+}

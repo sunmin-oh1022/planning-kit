@@ -1,0 +1,12 @@
+{
+  "source": "Releasekit Collaboration/tools/code-report",
+  "profile": "local-code-report/0.1",
+  "sha256": {
+    "collect_sample.py": "1dc4d8c20a29c7bc8c1c51e50adf10177e707071b701f1e9af334430c44bad04",
+    "report.py": "ce6e5a9865807684cf1b3b7394a3f5451c075b0b5918c3cf1a556cb3c733af33",
+    "snapshot.py": "2d1438ff482930bb47daa10a20dfedb101c88ece7dbe3da73d87b209661b0a26",
+    "observe.py": "d1001b6fc9481991ea7767a91841735f1df1c3d7e948b5bb64d2e301494534c8",
+    "runner.py": "2cc626961eddae283b2a53787997094a76b1cf68fc41f7eb3c2f8f478f0a98a2",
+    "test_worker.py": "d3c3b96af5a7c0791de29fc33fe3389ad9f0f21446e76967ea13e1cee05fc774"
+  }
+}

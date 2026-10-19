@@ -588,8 +588,12 @@ def cmd_pack(args):
                  "kept": "keep", "conflict": "hold"}[outcome]
         print(f"  {label:<7}{rel}" + ("  (프로젝트가 고침 — .kit-new 로 보류)" if outcome == "conflict" else ""))
 
+    already_installed = pack_name in (_read_manifest(dst).get("packs") or [])
+    if already_installed:
+        print("  keep  기존 팩 안내·병합 설정 보존 — 필요한 변경은 별도 비교 후 반영")
+
     # 2) 슬롯 주입 (진입점은 CLAUDE.md — 구버전 AGENTS.md 본체 프로젝트도 지원)
-    for inj in (meta.get("inject") or []):
+    for inj in ([] if already_installed else (meta.get("inject") or [])):
         if inj["target"] in ("CLAUDE.md", "AGENTS.md"):
             target = _entry_file(dst) or (dst / "CLAUDE.md")
         else:
@@ -603,7 +607,7 @@ def cmd_pack(args):
             print(f"  inject  {target.name} [{slot}]  +{len(lines)}줄")
 
     # 3) 병합 (JSON)
-    for m in (meta.get("merge") or []):
+    for m in ([] if already_installed else (meta.get("merge") or [])):
         src_f = pack_dir / m["src"]
         dst_f = dst / m["target"]
         strategy = m.get("strategy", "json-merge")
@@ -627,7 +631,7 @@ def cmd_pack(args):
 
 def _inject_slot(target: Path, slot: str, lines, pack_name: str) -> bool:
     """<!-- PACK-SLOT:slot --> 또는 # PACK-SLOT:slot 마커 아래에 라인들을 삽입.
-    파일 유형별로 begin/end 주석 스타일 자동 결정. 같은 팩 이전 블록이 있으면 교체."""
+    파일 유형별로 begin/end 주석 스타일 자동 결정. 같은 슬롯의 기존 팩 블록은 보존."""
     marker_re = re.compile(
         r"(<!-- PACK-SLOT:" + re.escape(slot) + r"[^>]*-->|# PACK-SLOT:" + re.escape(slot) + r"[^\n]*)"
     )
@@ -644,9 +648,13 @@ def _inject_slot(target: Path, slot: str, lines, pack_name: str) -> bool:
     else:
         begin_tag = f"# pack:{pack_name} begin"
         end_tag = f"# pack:{pack_name} end"
-    # 기존 블록 제거
+    # 기존 블록 탐색 (변경하지 않음)
     block_re = re.compile(re.escape(begin_tag) + r".*?" + re.escape(end_tag) + r"\n?", re.DOTALL)
-    text = block_re.sub("", text)
+    # Restrict matching to this slot; a pack may contribute to multiple slots.
+    next_section = re.search(r"(?m)^## |<!-- PACK-SLOT:|^# PACK-SLOT:", text[m.end():])
+    end = m.end() + next_section.start() if next_section else len(text)
+    if block_re.search(text[m.end():end]):
+        return False  # Existing authored slot content is preserved.
     # 새 블록 삽입
     block = f"{begin_tag}\n" + "\n".join(lines) + f"\n{end_tag}\n"
     text = text.replace(matched_marker, matched_marker + "\n" + block, 1)

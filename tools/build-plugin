@@ -27,6 +27,10 @@ PACKAGE_PAYLOAD = [
     ("tools/kit-install", "kit/tools/kit-install"),
     ("VERSION", "kit/VERSION"),          # 킷 버전 단일 소스 — kit-install 이 KIT_ROOT/VERSION 으로 읽는다
     ("docs/PRODUCT-CONTRACT.md", "docs/PRODUCT-CONTRACT.md"),
+    ("docs/RELEASE-1.1.0.md", "docs/RELEASE-1.1.0.md"),
+    ("docs/RELEASE-1.2.0.md", "docs/RELEASE-1.2.0.md"),
+    ("docs/RELEASE-1.2.1.md", "docs/RELEASE-1.2.1.md"),
+    ("docs/RELEASE-1.2.2.md", "docs/RELEASE-1.2.2.md"),
 ]
 
 EXCLUDE = {".DS_Store", "__pycache__", ".build", "dist"}

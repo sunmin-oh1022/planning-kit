@@ -1,5 +1,5 @@
 name: designspec
-version: 1.0.0
+version: 1.1.0
 description: 화면설계서(HTML → PDF) 파이프라인 + 형상관리 (절차 A · 버전 업데이트, 절차 B · 릴리스 컷)
 authors: [ria.sunmin]
 
@@ -28,6 +28,15 @@ files:
     dst: .claude/skills/release-cut/SKILL.md
   - src: .claude/skills/designspec-version-update/SKILL.md
     dst: .claude/skills/designspec-version-update/SKILL.md
+
+  - src: scripts/check-designspec.py
+    dst: scripts/check-designspec.py
+  - src: scripts/build-designspec.py
+    dst: scripts/build-designspec.py
+  - src: prototype/popup-audit-guide.md
+    dst: prototype/popup-audit-guide.md
+  - src: prototype/_template.designspec-audit.json
+    dst: prototype/_template.designspec-audit.json
 
 # CLAUDE.md 의 PACK-SLOT 마커 아래에 이 라인들이 주입됨
 inject:

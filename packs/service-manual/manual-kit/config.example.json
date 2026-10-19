@@ -1,0 +1,46 @@
+{
+  "service": "서비스 이름",
+  "console": "사용자 콘솔",
+  "version": "1.0",
+  "theme": {
+    "badge": "#d92d20",
+    "badge_size": 22,
+    "panel": "#fafafb"
+  },
+  "inventory": [
+    {
+      "id": "invite",
+      "source": "source.html",
+      "selector": "#invite",
+      "event": "click"
+    }
+  ],
+  "pages": [
+    {
+      "id": "members",
+      "group": "사용자 관리",
+      "title": "구성원 초대",
+      "path": "사용자 관리 → 초대",
+      "covers": [
+        "invite"
+      ],
+      "screenshots": [],
+      "steps": [
+        {
+          "number": 1,
+          "title": "초대 선택",
+          "action": "초대 버튼을 누릅니다.",
+          "result": "초대 팝업이 열립니다.",
+          "next": "가입 이메일을 입력합니다.",
+          "exceptions": [
+            "권한이 없으면 관리자에게 요청합니다."
+          ]
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "brand_label": "SERVICE GUIDE",
+  "cover_summary": "구성원 관리와 초대 안내",
+  "manual_selection_url": "#contents"
+}

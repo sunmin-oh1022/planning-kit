@@ -1,0 +1,17 @@
+{
+  "jobs": [
+    {
+      "page": "members",
+      "source": "source.html",
+      "region": "main",
+      "image": "captures/members.png",
+      "actions": [],
+      "marks": [
+        {
+          "number": 1,
+          "selector": "#invite"
+        }
+      ]
+    }
+  ]
+}

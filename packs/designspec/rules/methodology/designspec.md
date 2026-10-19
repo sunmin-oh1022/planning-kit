@@ -44,3 +44,10 @@ designspec의 `vX.Y`를 일괄 치환하면 역사 기록·화면 상태가 깨�
 - 제작 컨벤션 상세(레이아웃·CSS·빌드) → [`prototype/designspec-guide.md`](../../prototype/designspec-guide.md)
 - 파일명·버전 매핑(프로토타입 ↔ 화면설계서) → [`prototype/README.md`](../../prototype/README.md)
 - 형상 관리 절차 A/B → [change-management.md](./change-management.md)
+
+## 1.1 팝업·배포 검사
+팝업 원본 명세는 `rules/methodology/popup-spec.md`, 대조와 검사 실행은
+`prototype/popup-audit-guide.md`를 따른다. 팝업마다 목업과 상세 명세를 연결한다.
+복잡한 팝업은 화면과 같은 목업/상세 페이지를 추가하고 단순 확인창은 부모 화면에 인라인으로
+정의할 수 있다. 어느 쪽이든 진입·필드(N/A 가능)·버튼·검증·결과·상태와 근거가 필요하다.
+일상 검사와 배포 준비 검사는 분리하며 기존 문서의 자동 변환은 하지 않는다.

@@ -115,8 +115,28 @@
 
 | Plugin | 판정 | 변경된 계약 | Studio 조치·교차 검증 | 결과·근거 |
 | --- | --- | --- | --- | --- |
+| 1.1.0 | **교차 검증 필요** | 기존 JSON·ID·상태·check-docs 출력 유지. 팝업 규칙·선택 검사 목록·별도 검사 명령·빌드 기록 추가. 팩 재설치 안내/설정 보존. | Studio 실제 파서로 신규 3트랙 및 기존 업그레이드 교차 검증. 공식 패키지 해시 승인 등록은 배포 전 별도. | `tests/verify-upgrade.py`, `tests/verify-studio.mjs`, `tests/test_designspec_*.py`. 결과는 docs/RELEASE-1.1.0.md 참조. |
 | 1.0.1 | **영향 없음** | §3의 JSON·Markdown·상태값·팩 ID·검증 출력은 1.0.0과 동일. `handoff-spec` 스킬의 누락된 버전 메타데이터를 복구하고, 설치기가 평가하지 않는 6개 팩의 `requires` 선언을 제거. | Studio 수정·교차 검증 불필요. Plugin 단독 검증. | 2026-08-29: `build-plugin --check` 112개 파일 조립 통과. 신규 standard 프로젝트에 core·선택 팩 6종 설치, `doctor` 6/6 및 `check-docs.sh` ALL GREEN. 기존 프로젝트 업그레이드 보존 검증과 1.0.1 최종 패키지 검증 완료. |
 | 1.0.0 | **교차 검증 필요** | §3의 JSON·Markdown·상태값·팩 ID·검증 출력 의미는 0.8.3과 동일. 사용자-facing 제품명·기술 ID 구분을 정식화하고 제품 계약을 설치본 `docs/PRODUCT-CONTRACT.md`에 추가. | Releasekit Studio 0.0.1 호환성 게이트로 최종 설치 파일 교차 검증 **완료**. 외부 데이터 계약 변경이 없어 Studio 코드 수정 없이 호환 확인. | 2026-08-28: Plugin 자체 빌드·신규 설치·`doctor`·`check-docs.sh` 통과, 패키지 내 제품 계약 포함 확인. Studio 240 unit tests 및 실제 `.plugin` `verify:plugin` 통과. Plugin 릴리스 준비 `e539a58`; Studio 호환성 승인 `12b14b1`. |
 | 0.8.3 | **Studio 수정 필요** | 신규 `REQ.md`·`INDEX.md`·`FEAT.md`·`TC.md`의 실제 행을 비우고 작성 예시를 fenced code block으로 이동. `check-docs.sh`의 FEAT 행·참조도 코드블록 제외. | Studio 파서가 예시를 실데이터로 세지 않도록 수정 필요. Plugin 0.8.3 신규 설치본과 Studio 교차 검증 **완료**. | 2026-08-28: 신규 설치본 `REQ=0`, `INDEX=0`, `FEAT=0`, `TC=0`; Studio는 첫 요구사항 정리를 제안하고 작업 지시서를 제안하지 않음; `doctor` 정상; `check-docs.sh` ALL GREEN; 예시 REQ만 근거로 둔 실제 FEAT는 끊긴 참조로 실패. Plugin 소스 `de37600`, `514535b`; 배포 `e97d42d`; Studio 호환성 게이트·0.8.3 대응 `b78cfc5`. |
 
 후속 Studio 호환성 기록에 스크립트·Studio 커밋이 추가되면 이 행의 근거 칸에 연결한다. Plugin 측 판정은 이 문서가 계속 보관한다.
+
+## 1.1 선택 검사 산출물
+`docs/designspec-audit.json`은 프로젝트가 명시적으로 작성하는 팝업 대조 목록이며 Studio의 진척
+집계 계약에 추가하지 않는다. `check-designspec.py`의 별도 출력은 기존 `check-docs.sh` 출력과 다르다.
+일상 모드는 보완 사항을 보고하고 종료 0, `--release`는 미확인/불일치가 있으면 종료 1이다.
+`<PDF>.build.json`은 입력·출력 해시의 빌드 근거다. 기존 승인 상태값을 대체하지 않는다.
+
+## 1.2.0 선택팩 추가 영향
+
+| Plugin 버전 | 영향 판정 | Studio 반영 및 검증 |
+| --- | --- | --- |
+| 1.2.0 | **Studio 수정 필요** | service-manual 타입·설정 진입점·스킬 표시·보존 범위 추가. 실제 패키지 설치 및 재설치 보존은 Studio 공식 호환성 검사로 확인. |
+신규 팩 ID `service-manual`이 kit.json.packs에 추가될 수 있다. 기존 필드/타입/승인 상태/check-docs 출력은 유지한다. Studio 타입·설정의 설치 상태 및 코치 연결·스킬 표시를 보강했다. 설치·재설치·집계는 공식 호환성 검사로 확인한다. 매뉴얼은 별도 출력 디렉터리이고 기존 REQ/FEAT 집계에 추가하지 않는다. 공식 해시 승인 게이트를 통과하기 전 배포 승인으로 간주하지 않는다.
+
+| Plugin 버전 | 영향 판정 | 검증 범위 |
+| --- | --- | --- |
+| 1.2.1 | 교차 검증 필요 | 매뉴얼 인덱스를 표지와 목차 사이로 이동. 기존 데이터 계약 유지. HTML 순서·Chrome 탐색·Studio 공식 패키지 검사. |
+
+| 1.2.2 | 교차 검증 필요 | 팩 제거 변수 참조 오류 수정. 제거 시 사용자 문서·변경 설정 보존 및 구성 기록 정리. 기존 데이터 계약 유지. 신규 설치·1.0/1.2.1 업그레이드·재설치·제거와 Studio 호환성 검사. |
