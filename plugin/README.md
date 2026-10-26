@@ -3,7 +3,7 @@
 Claude를 **기획 코치**로 만드는 플러그인. 설치하면 "기획 시작하자"라는 말 한마디로 프로젝트 폴더에 기획 문서 체계가 세팅되고, 이후 요구사항 정리 → 화면 확인 → 화면설계서 산출까지 코치와 대화하며 진행합니다.
 
 > 사용자-facing 제품명은 **PlanningKit Plugin**. 기존 설치 호환성을 위해 매니페스트·파일·JSON의 기술 ID `planning-kit`은 유지합니다.
-> 현재 정식 버전은 **1.2.2**입니다. Releasekit Studio 외부 계약과 릴리스별 영향도 체크리스트는 패키지의 `docs/PRODUCT-CONTRACT.md`와 [소스 저장소의 제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
+> 현재 버전은 **1.3.0 (로컬 설치 완료·공개 패키지 미배포)**입니다. Releasekit Studio 외부 계약과 릴리스별 영향도 체크리스트는 패키지의 `docs/PRODUCT-CONTRACT.md`와 [소스 저장소의 제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
 
 ## 사용법
 
@@ -25,6 +25,7 @@ Claude를 **기획 코치**로 만드는 플러그인. 설치하면 "기획 시�
 | 스킬 `planning-start` | 인터뷰형 프로젝트 셋업 (시작하기) |
 | 스킬 `planning-coach` | 복귀 시 상태 브리핑 + 다음 할 일 제안 ("계속하자", "어디까지 했지") |
 | 스킬 `requirements-intake` | 요구사항정의서·RFP 분석 → 범위·요건 초안·질문 목록·결정 항목·기능 목록 |
+| 스킬 `planning-baseline` | PRD·요건·기능·정책·화면 문서를 **통합 기획 기준서** HTML로 묶고 버전별 개정 이력·원문 해시 관리 |
 | 스킬 `handoff-spec` | 확정된 기획에서 **개발사에 넘길 작업 지시서** 한 장 생성 |
 | `kit/` | 기획 방법론 페이로드 (core + packs) — 스킬이 내부적으로 사용 |
 
@@ -252,3 +253,7 @@ find . -path ./.git -prune -o -print | LC_ALL=C grep -n '[^ -~]' && echo "비ASC
 
 ## v1.2.2 — 팩 제거 오류 수정
 팩 제거의 변수 참조 오류를 수정하고 설치 기록·병합 설정 정리를 회귀 검증했습니다. 사용자 문서와 변경한 설정은 보존합니다. 서비스 매뉴얼의 PDF 자동 검증은 제외하며, 화면설계서의 기존 PDF 빌드 해시 대조는 유지합니다.
+
+## v1.3.0 — 통합 기획 기준서와 서비스 매뉴얼 개선 (미배포)
+
+`planning-baseline`으로 원문 기획 문서를 단일 HTML로 묶고 최신본·버전 고정본·개정 이력·원문 해시를 관리합니다. `service-manual`은 목차·표지·설명 스타일과 스크린샷 중앙 정렬을 개선하고 설명/배지 누락 검사를 강화했습니다. 상세 적용 범위는 `docs/RELEASE-1.3.0.md`를 참조하세요.

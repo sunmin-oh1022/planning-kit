@@ -1,0 +1,21 @@
+{
+  "title": "프로젝트명 통합 기획 기준서",
+  "output_stem": "통합기획기준서",
+  "groups": [
+    {
+      "label": "빠른 이해",
+      "description": "업무 맥락과 전체 구조",
+      "files": ["docs/BRIEFING.md"]
+    },
+    {
+      "label": "기준 정의",
+      "description": "범위·용어·요건의 기준",
+      "files": ["docs/PRD.md", "docs/glossary.md", "docs/REQ.md"]
+    },
+    {
+      "label": "기능과 화면",
+      "description": "기능·화면·흐름",
+      "globs": ["docs/FEAT*.md", "docs/screens/*.md", "docs/flows/*.md"]
+    }
+  ]
+}

@@ -115,6 +115,7 @@
 
 | Plugin | 판정 | 변경된 계약 | Studio 조치·교차 검증 | 결과·근거 |
 | --- | --- | --- | --- | --- |
+| 1.3.0 (미배포) | **교차 검증 필요** | 기존 외부 JSON·팩 ID·상태·검증 출력 유지. 기준서 HTML/manifest/개정 이력 파생본 및 매뉴얼 내부 자산 추가·개선. | 신규 3트랙/1.2.2 업그레이드 실제 Studio 파서 및 기준서 추가 후 집계 확인. Studio 수정 없음. | 2026-10-26: 58 unit tests, verify-upgrade.py 사용자 파일 35개 보존, verify-studio.mjs 및 doctor/check-docs 통과. RELEASE-1.3.0.md 참조. 공식 패키지 해시 승인·공개 배포는 미수행. |
 | 1.1.0 | **교차 검증 필요** | 기존 JSON·ID·상태·check-docs 출력 유지. 팝업 규칙·선택 검사 목록·별도 검사 명령·빌드 기록 추가. 팩 재설치 안내/설정 보존. | Studio 실제 파서로 신규 3트랙 및 기존 업그레이드 교차 검증. 공식 패키지 해시 승인 등록은 배포 전 별도. | `tests/verify-upgrade.py`, `tests/verify-studio.mjs`, `tests/test_designspec_*.py`. 결과는 docs/RELEASE-1.1.0.md 참조. |
 | 1.0.1 | **영향 없음** | §3의 JSON·Markdown·상태값·팩 ID·검증 출력은 1.0.0과 동일. `handoff-spec` 스킬의 누락된 버전 메타데이터를 복구하고, 설치기가 평가하지 않는 6개 팩의 `requires` 선언을 제거. | Studio 수정·교차 검증 불필요. Plugin 단독 검증. | 2026-08-29: `build-plugin --check` 112개 파일 조립 통과. 신규 standard 프로젝트에 core·선택 팩 6종 설치, `doctor` 6/6 및 `check-docs.sh` ALL GREEN. 기존 프로젝트 업그레이드 보존 검증과 1.0.1 최종 패키지 검증 완료. |
 | 1.0.0 | **교차 검증 필요** | §3의 JSON·Markdown·상태값·팩 ID·검증 출력 의미는 0.8.3과 동일. 사용자-facing 제품명·기술 ID 구분을 정식화하고 제품 계약을 설치본 `docs/PRODUCT-CONTRACT.md`에 추가. | Releasekit Studio 0.0.1 호환성 게이트로 최종 설치 파일 교차 검증 **완료**. 외부 데이터 계약 변경이 없어 Studio 코드 수정 없이 호환 확인. | 2026-08-28: Plugin 자체 빌드·신규 설치·`doctor`·`check-docs.sh` 통과, 패키지 내 제품 계약 포함 확인. Studio 240 unit tests 및 실제 `.plugin` `verify:plugin` 통과. Plugin 릴리스 준비 `e539a58`; Studio 호환성 승인 `12b14b1`. |

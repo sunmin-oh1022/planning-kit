@@ -25,7 +25,7 @@ class ManualTests(unittest.TestCase):
   page=copy.deepcopy(self.c['pages'][0]);page.update(id='settings',group='설정',title='설정 관리');self.c['pages'].append(page)
   self.c.update(brand_label='ACME & SERVICE',cover_summary='설명 <요약>',manual_selection_url='../index.html')
   cfg=self.root/'config.json';cfg.write_text(json.dumps(self.c));m.build(cfg,self.root/'out');html=(self.root/'out/index.html').read_text()
-  self.assertLess(html.index('id="cover"'),html.index('<nav '));self.assertLess(html.index('<nav '),html.index('id="contents"'));self.assertEqual(html.count('class="group-number"'),2);self.assertEqual(html.count('aria-hidden="true">↗'),2)
+  self.assertLess(html.index('id="cover"'),html.index('<nav '));self.assertIn('<nav id="contents"',html);self.assertNotIn('<h1>목차</h1>',html);self.assertEqual(html.count('id="contents"'),1);self.assertIn('02 / 03',html);self.assertIn('03 / 03',html);self.assertEqual(html.count('class="group-number"'),2);self.assertNotIn('↗',html)
   for text in ['ACME &amp; SERVICE','설명 &lt;요약&gt;','class="cover-rule"','href="../index.html"']:self.assertIn(text,html)
  def test_optional_design_defaults(self):
   for key in ['brand_label','cover_summary','manual_selection_url']:self.c.pop(key,None)
@@ -33,4 +33,42 @@ class ManualTests(unittest.TestCase):
   self.assertIn('class="manual-select" href="#contents"',html);self.assertIn('class="cover-summary">사용자 관리',html)
  def test_selection_url_rejects_active_scheme(self):
   self.c['manual_selection_url']='javascript:alert(1)';cfg=self.root/'config.json';cfg.write_text(json.dumps(self.c));self.assertRaises(ValueError,m.build,cfg,self.root/'out')
+ def render(self):
+  cfg=self.root/'config.json';cfg.write_text(json.dumps(self.c));m.build(cfg,self.root/'out');return (self.root/'out/index.html').read_text()
+ def test_explanation_requires_mark(self):
+  self.c['pages'][0]['screenshots'][0]['marks']=[]
+  self.assertTrue(any('without screenshot mark' in e for e in m.validate(self.c,self.root)))
+ def test_plain_explanation_requires_reason(self):
+  page=self.c['pages'][0];page['screenshots'][0]['marks']=[];page['steps'][0]['numbered']=False
+  self.assertTrue(any('needs internal reason' in e for e in m.validate(self.c,self.root)))
+  page['steps'][0]['unnumbered_reason']='Keyboard shortcut'
+  self.assertEqual(m.validate(self.c,self.root),[]);html=self.render()
+  self.assertIn('class="explanation"',html);self.assertNotIn('Keyboard shortcut',html)
+ def test_plain_explanation_cannot_have_mark(self):
+  step=self.c['pages'][0]['steps'][0];step.update(numbered=False,unnumbered_reason='Concept')
+  self.assertTrue(any('mark points to unnumbered' in e for e in m.validate(self.c,self.root)))
+ def test_duplicate_mark_rejected(self):
+  marks=self.c['pages'][0]['screenshots'][0]['marks'];marks.append(dict(marks[0]))
+  self.assertTrue(any('duplicate screenshot mark' in e for e in m.validate(self.c,self.root)))
+ def test_consecutive_numbers_required(self):
+  self.c['pages'][0]['steps'][0]['number']=3;self.c['pages'][0]['screenshots'][0]['marks'][0]['number']=3
+  self.assertTrue(any('nonconsecutive' in e for e in m.validate(self.c,self.root)))
+ def test_text_cover_omissions(self):
+  self.c.update(cover_layout='text',cover_show_cta=False);html=self.render();cover=html.split('id="cover">')[1].split('</section>')[0]
+  self.assertNotIn('cover-intro',cover);self.assertNotIn('cover-cta',cover);self.assertNotIn('<img',cover)
+ def test_product_cover_uses_evidence(self):
+  self.c.update(cover_layout='product',cover_page_id=self.c['pages'][0]['id']);self.render()
+  self.assertEqual((self.root/'out/assets/cover-screen.png').read_bytes(),(self.root/'screen.png').read_bytes())
+ def test_invalid_cover_reference(self):
+  self.c.update(cover_layout='product',cover_page_id='missing')
+  self.assertIn('Unknown cover page ID',m.validate(self.c,self.root))
+ def test_layout_and_color_emphasis(self):
+  page=self.c['pages'][0];page['layout']='balanced';page['steps'][0].update(emphasize_action=True,action='<script>example</script>');html=self.render()
+  self.assertIn('layout-balanced',html);self.assertIn('class=text-emphasis',html);self.assertIn('&lt;script&gt;example',html);self.assertNotIn('<strong>',html)
+ def test_rebuild_is_deterministic(self):
+  self.c['pages'][0]['layout']='balanced';self.render();m.build(self.root/'config.json',self.root/'second')
+  for file in (self.root/'out').rglob('*'):
+   if file.is_file():self.assertEqual(file.read_bytes(),(self.root/'second'/file.relative_to(self.root/'out')).read_bytes())
+ def test_product_cover_does_not_break_badges(self):
+  subprocess.run(['node',str(ROOT/'tests/manual-runtime-smoke.cjs'),str(ROOT/'packs/service-manual/manual-kit/manual.js')],check=True,capture_output=True,text=True)
 if __name__=='__main__':unittest.main()
