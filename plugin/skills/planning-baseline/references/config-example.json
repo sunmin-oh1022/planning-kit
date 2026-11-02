@@ -5,17 +5,37 @@
     {
       "label": "빠른 이해",
       "description": "업무 맥락과 전체 구조",
-      "files": ["docs/BRIEFING.md"]
+      "files": [
+        "docs/BRIEFING.md"
+      ]
     },
     {
       "label": "기준 정의",
       "description": "범위·용어·요건의 기준",
-      "files": ["docs/PRD.md", "docs/glossary.md", "docs/REQ.md"]
+      "files": [
+        "docs/PRD.md",
+        "docs/glossary.md",
+        "docs/REQ.md"
+      ]
     },
     {
       "label": "기능과 화면",
       "description": "기능·화면·흐름",
-      "globs": ["docs/FEAT*.md", "docs/screens/*.md", "docs/flows/*.md"]
+      "globs": [
+        "docs/FEAT*.md",
+        "docs/screens/*.md",
+        "docs/flows/*.md"
+      ]
     }
-  ]
+  ],
+  "designspec_version": "v1.0",
+  "working_version": "v0.1",
+  "frozen_versions": [],
+  "menu_labels": {
+    "BRIEFING": "업무 개요",
+    "PRD": "서비스 범위",
+    "glossary": "용어집",
+    "REQ": "요구사항",
+    "docs/FEAT-HOME.md": "홈페이지 기능"
+  }
 }

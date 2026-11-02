@@ -3,7 +3,7 @@
 Claude를 **기획 코치**로 만드는 플러그인. 설치하면 "기획 시작하자"라는 말 한마디로 프로젝트 폴더에 기획 문서 체계가 세팅되고, 이후 요구사항 정리 → 화면 확인 → 화면설계서 산출까지 코치와 대화하며 진행합니다.
 
 > 사용자-facing 제품명은 **PlanningKit Plugin**. 기존 설치 호환성을 위해 매니페스트·파일·JSON의 기술 ID `planning-kit`은 유지합니다.
-> 현재 버전은 **1.3.0 (로컬 설치 완료·공개 패키지 미배포)**입니다. Releasekit Studio 외부 계약과 릴리스별 영향도 체크리스트는 패키지의 `docs/PRODUCT-CONTRACT.md`와 [소스 저장소의 제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
+> 현재 버전은 **1.3.1 (로컬 설치 완료·공개 패키지 미배포)**입니다. Releasekit Studio 외부 계약과 릴리스별 영향도 체크리스트는 패키지의 `docs/PRODUCT-CONTRACT.md`와 [소스 저장소의 제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
 
 ## 사용법
 
@@ -257,3 +257,7 @@ find . -path ./.git -prune -o -print | LC_ALL=C grep -n '[^ -~]' && echo "비ASC
 ## v1.3.0 — 통합 기획 기준서와 서비스 매뉴얼 개선 (미배포)
 
 `planning-baseline`으로 원문 기획 문서를 단일 HTML로 묶고 최신본·버전 고정본·개정 이력·원문 해시를 관리합니다. `service-manual`은 목차·표지·설명 스타일과 스크린샷 중앙 정렬을 개선하고 설명/배지 누락 검사를 강화했습니다. 상세 적용 범위는 `docs/RELEASE-1.3.0.md`를 참조하세요.
+
+## v1.3.1 — 통합 기획 기준서 작업본·탐색 개선
+
+현재 버전 HTML을 갱신하고 명시적 요청 시에만 버전업·동결합니다. GNB/메뉴 정렬, 업무명 별칭과 코드 검색, 표지·개정 이력 표시 및 검증을 개선했습니다. 기존 1.3.0 보존본 전환 기준과 CLI 변경은 [변경 내역](../docs/RELEASE-1.3.1.md)을 참조하세요.

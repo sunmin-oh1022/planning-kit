@@ -233,9 +233,11 @@ class MarkdownRenderer:
                 try:
                     relative = target.relative_to(self.root).as_posix()
                     resolved = self.aliases.get(Path(relative).stem.lower())
-                    href = f"#{resolved}" if resolved else quote(str(target.relative_to(source.parent)))
+                    href = f"#{resolved}" if resolved else quote(__import__("os").path.relpath(target, self.root / "docs"))
                 except ValueError:
-                    href = "#"
+                    return token(f'<span title="원문 참조 경로: {html.escape(raw_url, quote=True)}">{html.escape(label)}</span>')
+            if href == "#":
+                return token(f'<span title="원문에 목적지가 지정되지 않은 참조">{html.escape(label)}</span>')
             return token(
                 f'<a href="{html.escape(href, quote=True)}">{html.escape(label)}</a>'
             )
@@ -420,11 +422,10 @@ def ensure_changelog(path: Path, version: str, date: str, summary: str, author: 
 ## 형상관리 원칙
 
 1. 원본 Markdown이 단일 기준이며 HTML은 읽기용 파생 산출물이다.
-2. 버전 고정본은 덮어쓰지 않고 최신본은 검증된 새 버전과 동일하게 갱신한다.
+2. 현재 버전 HTML 하나를 갱신한다. 사용자 요청 시에만 버전 변경·동결하며 동결본은 덮어쓰지 않는다.
 3. 원문의 승인 상태와 기준서 버전은 별도로 관리한다.
 4. 각 버전의 manifest로 원문 경로와 SHA-256을 추적한다.
 """
-        path.write_text(text, encoding="utf-8")
         return text
     text = path.read_text(encoding="utf-8")
     if re.search(rf"^\|\s*{re.escape(version)}\s*\|", text, flags=re.MULTILINE):
@@ -434,7 +435,6 @@ def ensure_changelog(path: Path, version: str, date: str, summary: str, author: 
         raise ValueError(f"개정 이력 표를 찾지 못했습니다: {path}")
     insert_at = separator.end()
     text = text[:insert_at] + "\n" + row + text[insert_at:]
-    path.write_text(text, encoding="utf-8")
     return text
 
 
@@ -467,8 +467,18 @@ def changes(previous: dict | None, documents: list[dict]) -> dict[str, list[str]
 
 def build_css() -> str:
     return """
-:root{--ink:#20242b;--muted:#647080;--line:#dbe1e9;--accent:#006bdf;--soft:#f4f7fb;--nav:#202c3d}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#e9edf2;color:var(--ink);font:12px/1.65 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}h1,h2,h3,h4,p{margin-top:0}h1{font-size:28px;line-height:1.35;letter-spacing:-.035em}h2{font-size:17px;margin:24px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}h3{font-size:13px;margin:17px 0 7px}p{margin-bottom:9px}ul,ol{padding-left:20px}table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:11px}th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--soft)}code{font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f0f3f6;padding:1px 3px;border-radius:3px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182230;color:#dce8f5;padding:14px;border-radius:7px}pre code{background:transparent;color:inherit;padding:0}blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--soft)}img{display:block;max-width:100%;height:auto;margin:12px auto}.toolbar{position:sticky;top:0;z-index:20;background:var(--nav);color:#fff;padding:11px 24px;display:flex;gap:18px;align-items:center}.toolbar a{color:#fff}.toolbar strong{margin-right:auto}.toolbar .status{color:#b9c8da;font-size:10px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;max-width:1410px;margin:12px auto;padding:0 16px}.toc{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 76px);overflow:auto;padding:0 4px 30px}.toc-search{width:100%;border:1px solid #ccd5e0;background:#fff;border-radius:7px;padding:8px 9px;margin-bottom:11px;font:inherit}.toc-group{margin:14px 0 5px;padding:0 8px;font-size:9px;font-weight:700;letter-spacing:.1em;color:#778494}.toc a{display:block;padding:6px 8px;font-size:11px;line-height:1.35;color:#455162;border-left:2px solid transparent}.toc a:hover,.toc a.active{background:#fff;border-color:var(--accent);text-decoration:none}.page{width:297mm;min-height:210mm;background:#fff;padding:9mm 12mm;display:flex;flex-direction:column;margin:0 auto 24px;box-shadow:0 4px 20px #24314212;scroll-margin-top:68px}.cover{background:#142942;color:#fff;justify-content:space-between;padding:18mm}.cover .eyebrow{letter-spacing:.16em;font-size:11px;color:#9fc2ed}.cover h1{font-size:46px;max-width:820px;margin:34px 0 20px}.cover .lead{font-size:17px;color:#d2e1f4;max-width:760px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;border-top:1px solid #49607a;padding-top:24px}.stats b{display:block;font-size:25px}.stats span{color:#aec9ed;font-size:10px}.map{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.map a{color:#dcecff;border:1px solid #496784;border-radius:7px;padding:10px}.map b,.map span{display:block}.map span{font-size:9px;color:#a9c2df}.doc-head{display:flex;gap:14px;padding-bottom:12px;margin-bottom:18px;border-bottom:2px solid var(--ink)}.doc-head .title{font-size:14px;font-weight:650}.doc-head .source{font-size:10px;color:var(--muted)}.spacer{flex:1}.chip{font-size:9px;background:#eaf3ff;color:#145baa;padding:4px 8px;border-radius:999px;white-space:nowrap}.content{padding-bottom:26px}.footer{display:flex;gap:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto;font-size:9px;color:var(--muted)}.footer .num{margin-left:auto}.no-results{display:none;color:var(--muted);padding:10px 8px}.no-results.show{display:block}.back-top{position:fixed;right:20px;bottom:20px;border:0;border-radius:50%;background:var(--nav);color:#fff;width:38px;height:38px;cursor:pointer}@media(max-width:1390px){.layout{display:block}.toc{position:static;display:flex;flex-wrap:wrap;max-height:none}.toc-search,.toc-group{flex-basis:100%}.page{margin-left:auto;margin-right:auto}}@media(max-width:900px){.page{width:100%;min-height:0;padding:24px}.cover h1{font-size:36px}.stats,.map{grid-template-columns:repeat(2,1fr)}}@media print{.toolbar,.toc,.back-top{display:none}.layout{display:block;margin:0;padding:0}.page{margin:0;box-shadow:none;break-after:page}body{background:#fff}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+:root{--shell-max:calc(297mm + 288px);--shell-padding:24px;--menu-inset:10px;--ink:#20242b;--muted:#647080;--line:#dbe1e9;--accent:#006bdf;--soft:#f4f7fb;--nav:#202c3d}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#e9edf2;color:var(--ink);font:12px/1.65 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}h1,h2,h3,h4,p{margin-top:0}h1{font-size:28px;line-height:1.35;letter-spacing:-.035em}h2{font-size:17px;margin:24px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}h3{font-size:13px;margin:17px 0 7px}p{margin-bottom:9px}ul,ol{padding-left:20px}table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:11px}th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--soft)}code{font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f0f3f6;padding:1px 3px;border-radius:3px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182230;color:#dce8f5;padding:14px;border-radius:7px}pre code{background:transparent;color:inherit;padding:0}blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--soft)}img{display:block;max-width:100%;height:auto;margin:12px auto}.toolbar{position:sticky;top:0;z-index:20;background:var(--nav);color:#fff;padding:11px 0}.toolbar-inner{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;width:100%;max-width:var(--shell-max);margin:0 auto;padding:0 var(--shell-padding) 0 calc(var(--shell-padding) + var(--menu-inset))}.toolbar strong{min-width:0;overflow-wrap:anywhere}.toolbar a{white-space:nowrap;color:#fff}.toolbar strong{margin-right:auto}.toolbar .status{color:#b9c8da;font-size:10px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;max-width:var(--shell-max);margin:12px auto;padding:0 var(--shell-padding)}.toc{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 76px);overflow:auto;padding:0 0 30px}.toc-search{width:100%;border:1px solid #ccd5e0;background:#fff;border-radius:7px;padding:8px 9px;margin-bottom:11px;font:inherit}.toc-group{margin:14px 0 5px;padding:0 10px;font-size:9px;font-weight:700;letter-spacing:.1em;color:#778494}.toc a[hidden]{display:none}.toc a{display:block;overflow-wrap:anywhere;padding:6px 8px;font-size:11px;line-height:1.35;color:#455162;border-left:2px solid transparent}.toc a:hover,.toc a.active{background:#fff;border-color:var(--accent);text-decoration:none}.layout>main{min-width:0}.page{width:100%;max-width:297mm;min-width:0;min-height:210mm;background:#fff;padding:9mm 12mm;display:flex;flex-direction:column;margin:0 0 24px;box-shadow:0 4px 20px #24314212;scroll-margin-top:68px}.cover{background:#142942;color:#fff;justify-content:space-between;padding:18mm}.cover .eyebrow{letter-spacing:.16em;font-size:11px;color:#9fc2ed}.cover h1{font-size:46px;max-width:820px;margin:34px 0 20px}.cover .lead{font-size:17px;color:#d2e1f4;max-width:760px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;border-top:1px solid #49607a;padding-top:24px}.stats b{display:block;font-size:25px}.stats span{color:#aec9ed;font-size:10px}.map{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.map a{color:#dcecff;border:1px solid #496784;border-radius:7px;padding:10px}.map b,.map span{display:block}.map span{font-size:9px;color:#a9c2df}.doc-head{display:flex;gap:14px;padding-bottom:12px;margin-bottom:18px;border-bottom:2px solid var(--ink)}.doc-head .title{font-size:14px;font-weight:650}.doc-head .source{font-size:10px;color:var(--muted)}.spacer{flex:1}.chip{display:inline-flex;align-items:center;justify-content:center;align-self:center;flex-shrink:0;min-height:26px;font-size:9px;line-height:1.2;background:#eaf3ff;color:#145baa;padding:6px 10px;border-radius:999px;white-space:nowrap}.content{padding-bottom:26px}.footer{display:flex;gap:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto;font-size:9px;color:var(--muted)}.footer .num{margin-left:auto}.no-results{display:none;color:var(--muted);padding:10px 8px}.no-results.show{display:block}.back-top{position:fixed;right:20px;bottom:20px;border:0;border-radius:50%;background:var(--nav);color:#fff;width:38px;height:38px;cursor:pointer}#revision th:first-child,#revision td:first-child{width:120px;min-width:120px;white-space:nowrap;overflow-wrap:normal}#revision th:nth-child(2),#revision td:nth-child(2){width:76px;min-width:76px;white-space:nowrap;overflow-wrap:normal}@media(max-width:900px){.layout{display:block}.toc{position:relative;top:auto;display:block;max-height:260px;margin-bottom:20px}.toolbar .status{display:none}.page{width:100%;min-height:0;padding:24px}.cover h1{font-size:36px}.stats,.map{grid-template-columns:repeat(2,1fr)}}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;max-width:1410px;margin:12px auto;padding:0 16px}.toc{width:100%;padding:0 4px 30px}.toc-group{padding:0 8px}.toc a{padding:6px 8px;border-left:2px solid transparent}.page{margin-left:auto;margin-right:auto}.toolbar{padding:11px 0}.toolbar-inner{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;width:100%;max-width:1410px;margin:0 auto;padding-left:30px;padding-right:16px}.toolbar-inner strong{min-width:0;overflow-wrap:anywhere}.toolbar-inner>a{white-space:nowrap}@media(max-width:1390px){.layout{display:block;max-width:none}.toc{position:static;display:flex;flex-wrap:wrap;gap:3px;max-height:none;margin-bottom:16px}.toc-search,.toc-group{flex-basis:100%}.toc a{width:auto;border:0;padding:4px 8px}.toolbar-inner{padding-left:28px}}@media(max-width:900px){.toolbar .status{display:none}}@media print{.toolbar,.toc,.back-top{display:none}.layout{display:block;margin:0;padding:0}.page{margin:0;box-shadow:none;break-after:page}body{background:#fff}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 """
+
+
+def navigation_title(stem: str, title: str) -> str:
+    """Remove only a repeated file prefix; preserve meaning and lifecycle status."""
+    label = title.replace("**", "").strip()
+    for prefix in (stem + ".md", stem):
+        for separator in (" — ", " – ", " - ", " · "):
+            if label.startswith(prefix + separator):
+                return label[len(prefix + separator):].strip()
+    return label
 
 
 def build_document(root: Path, args: argparse.Namespace) -> tuple[Path, Path, Path]:
@@ -479,11 +489,16 @@ def build_document(root: Path, args: argparse.Namespace) -> tuple[Path, Path, Pa
     stem = str(config.get("output_stem") or "통합기획기준서")
     if any(char in stem for char in "/\\"):
         raise ValueError("output_stem에는 경로 구분자를 사용할 수 없습니다.")
-    version = args.version
+    recent = previous_manifest(docs_dir, stem, "")
+    version = args.version or config.get("working_version") or (recent or {}).get("version", "v0.1")
     version_key(version)
     version_path = docs_dir / f"{stem}_{version}.html"
-    latest_path = docs_dir / f"{stem}.html"
+    latest_path = version_path  # One HTML per working version; no duplicate latest file.
     manifest_path = docs_dir / f"{stem}_{version}.manifest.json"
+    existing = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    legacy_frozen = bool(existing) and "frozen" not in existing and config.get("working_version") != version
+    if existing.get("frozen") or legacy_frozen or version in config.get("frozen_versions", []):
+        raise ValueError(f"{version}은 동결된 버전입니다. 사용자 요청 시 새 버전을 지정하세요.")
     changelog_path = docs_dir / CHANGELOG_NAME
     changelog = ensure_changelog(
         changelog_path, version, args.date, args.summary, args.author
@@ -520,17 +535,21 @@ def build_document(root: Path, args: argparse.Namespace) -> tuple[Path, Path, Pa
     renderer = MarkdownRenderer(root, aliases)
     by_path = {document["path"]: document for document in documents}
 
-    toc_parts = ['<a href="#cover" data-target="cover" data-search="전체 개요">전체 개요</a>', '<a href="#revision" data-target="revision" data-search="개정 이력 형상관리">개정 이력·형상관리</a>']
+    toc_parts = ['<a href="#cover" data-target="cover" data-search="전체 개요">전체 개요</a>', '<a href="#revision" data-target="revision" data-search="개정 이력 형상관리">개정 이력</a>']
     pages = []
     page_number = 3
     for group in groups:
         toc_parts.append(f'<div class="toc-group">{html.escape(group["label"])}</div>')
         for source in group["files"]:
             document = by_path[source]
-            search = f'{source.stem} {document["title"]} {group["label"]}'.lower()
+            labels = config.get("menu_labels", {})
+            label = str(labels.get(document["relative"]) or labels.get(source.stem) or navigation_title(source.stem, document["title"]))
+            if "폐기" in document["title"] and "폐기" not in label:
+                label += " (폐기)"
+            search = f'{source.stem} {document["title"]} {label} {group["label"]}'.lower()
             toc_parts.append(
                 f'<a href="#{document["id"]}" data-target="{document["id"]}" data-search="{html.escape(search, quote=True)}">'
-                f'{html.escape(source.stem)} — {html.escape(document["title"])}</a>'
+                f'{html.escape(label)}</a>'
             )
             pages.append(
                 f'''<section class="page" id="{document["id"]}">
@@ -547,18 +566,22 @@ def build_document(root: Path, args: argparse.Namespace) -> tuple[Path, Path, Pa
         (project_counts["decisions"], "결정"),
         (project_counts["questions"], "질문"),
     ]
-    cover = f'''<section class="page cover" id="cover"><div><p class="eyebrow">PLANNING BASELINE</p><h1>{html.escape(title)}</h1><p class="lead">여러 기획 기준 문서를 한 파일에서 탐색하는 통합 열람본</p><p>{version} · 기준일 {html.escape(args.date)} · 읽기용 파생본</p></div><div><div class="stats">{''.join(f'<div><b>{value}</b><span>{label}</span></div>' for value,label in stats)}</div><div class="map">{''.join(f'<a href="#{by_path[group["files"][0]]["id"]}"><b>{html.escape(group["label"])}</b><span>{html.escape(group["description"])}</span></a>' for group in groups)}</div></div></section>'''
+    cover = f'''<section class="page cover" id="cover"><div><p class="eyebrow">PLANNING REFERENCE</p><h1>{html.escape(title)}</h1><p class="lead">기획 단일 진실 문서를 한 파일에서 탐색하는 통합 열람본</p><p>작성일 {html.escape(args.date)} · 설계서 {html.escape(config.get("designspec_version", "—"))} 기준</p></div><div><div class="stats">{''.join(f'<div><b>{value}</b><span>{label}</span></div>' for value,label in stats)}</div><div class="map">{''.join(f'<a href="#{by_path[group["files"][0]]["id"]}"><b>{html.escape(group["label"])}</b><span>{html.escape(group["description"])}</span></a>' for group in groups)}</div></div></section>'''
+    # Keep immutable version metadata internally; the review table displays dates only.
+    revision_lines = []
+    for line in changelog.splitlines():
+        if line.startswith("|"):
+            cells = line.split("|")
+            line = "|" + "|".join(cells[2:5]) + "|"
+            line = line.replace(" 기준일 ", " 변경일자 ")
+        revision_lines.append(line)
+    revision_display = "\n".join(revision_lines)
     revision_renderer = MarkdownRenderer(root, aliases)
-    revision = f'''<section class="page" id="revision"><header class="doc-head"><div><div class="title">문서 개정 이력과 형상관리 기준</div><div class="source">docs/{CHANGELOG_NAME}</div></div><span class="spacer"></span><span class="chip">{version}</span></header><div class="content">{revision_renderer.render(changelog, changelog_path)}</div><footer class="footer"><a href="{CHANGELOG_NAME}">개정 이력 원본</a><span>버전 파일 보존 · 최신본 별도 제공</span><span class="num">2</span></footer></section>'''
+    revision = f'''<section class="page" id="revision"><header class="doc-head"><div><div class="title">문서 개정 이력과 형상관리 기준</div><div class="source">docs/{CHANGELOG_NAME}</div></div><span class="spacer"></span><span class="chip">{version}</span></header><div class="content">{revision_renderer.render(revision_display, changelog_path)}</div><footer class="footer"><a href="{CHANGELOG_NAME}">개정 이력 원본</a><span>현재 작업본 갱신 · 요청 시 버전 동결</span><span class="num">2</span></footer></section>'''
 
-    html_text = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)} {version}</title><style>{build_css()}</style></head><body><header class="toolbar"><strong>{html.escape(title)} · {version}</strong><span class="status">원본 {project_counts["documents"]}개 · {html.escape(args.date)}</span><a href="#revision">개정 이력</a><a href="#cover">표지</a></header><div class="layout"><nav class="toc" aria-label="문서 목차"><input class="toc-search" type="search" placeholder="문서명 검색" aria-label="문서명 검색">{''.join(toc_parts)}<p class="no-results">일치하는 문서가 없습니다.</p></nav><main>{cover}{revision}{''.join(pages)}</main></div><button class="back-top" type="button" aria-label="맨 위로">↑</button><script>
+    html_text = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)} {version}</title><style>{build_css()}</style></head><body><header class="toolbar"><div class="toolbar-inner"><strong>{html.escape(title)} [{version}]</strong><span class="status">원본 {project_counts["documents"]}개 · {html.escape(args.date)}</span><a href="#revision">개정 이력</a><a href="#cover">표지</a></div></header><div class="layout"><nav class="toc" aria-label="문서 목차"><input class="toc-search" type="search" placeholder="검색" aria-label="검색">{''.join(toc_parts)}<p class="no-results">일치하는 문서가 없습니다.</p></nav><main>{cover}{revision}{''.join(pages)}</main></div><button class="back-top" type="button" aria-label="맨 위로">↑</button><script>
 const links=[...document.querySelectorAll('.toc a[data-target]')],search=document.querySelector('.toc-search'),groups=[...document.querySelectorAll('.toc-group')],none=document.querySelector('.no-results');search.addEventListener('input',()=>{{const q=search.value.trim().toLowerCase();let n=0;links.forEach(a=>{{const show=!q||a.dataset.search.includes(q);a.hidden=!show;if(show)n++}});groups.forEach(g=>{{let x=g.nextElementSibling,show=false;while(x&&!x.classList.contains('toc-group')){{if(x.matches('a')&&!x.hidden)show=true;x=x.nextElementSibling}}g.hidden=!show}});none.classList.toggle('show',n===0)}});const observer=new IntersectionObserver(es=>{{const active=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];if(active)links.forEach(a=>a.classList.toggle('active',a.dataset.target===active.target.id))}},{{rootMargin:'-64px 0px -70% 0px',threshold:.01}});document.querySelectorAll('.page').forEach(p=>observer.observe(p));document.querySelector('.back-top').onclick=()=>scrollTo({{top:0,behavior:'smooth'}});
 </script></body></html>'''
-
-    if version_path.exists() and version_path.read_text(encoding="utf-8") != html_text:
-        raise ValueError(
-            f"{version_path.name}은 이미 존재하며 현재 원문과 다릅니다. 새 버전을 사용하세요."
-        )
 
     source_manifest = [
         {"path": document["relative"], "sha256": document["sha256"]}
@@ -571,7 +594,7 @@ const links=[...document.querySelectorAll('.toc a[data-target]')],search=documen
         "status": args.status,
         "baseline_date": args.date,
         "output": version_path.name,
-        "latest": latest_path.name,
+        "frozen": args.freeze,
         "previous_version": (previous or {}).get("version"),
         "source_documents": source_manifest,
         "embedded_assets": sorted(renderer.assets.values(), key=lambda item: item["path"]),
@@ -582,21 +605,17 @@ const links=[...document.querySelectorAll('.toc a[data-target]')],search=documen
         "output_sha256": digest(html_text),
     }
     manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
-    if manifest_path.exists() and manifest_path.read_text(encoding="utf-8") != manifest_text:
-        raise ValueError(
-            f"{manifest_path.name}은 이미 존재하며 현재 원문과 다릅니다. 새 버전을 사용하세요."
-        )
-    if not version_path.exists():
-        version_path.write_text(html_text, encoding="utf-8")
-    if not manifest_path.exists():
-        manifest_path.write_text(manifest_text, encoding="utf-8")
-    shutil.copy2(version_path, latest_path)
+    # Validate presentation before publishing either the immutable file or latest alias.
+    from baseline_presentation import validate_presentation
+    validate_presentation(html_text, version, args.date, str(config.get("designspec_version", "—")), title=title)
+    changelog_path.write_text(changelog, encoding="utf-8")
+    version_path.write_text(html_text, encoding="utf-8")
+    manifest_path.write_text(manifest_text, encoding="utf-8")
     verify_document(root, version)
     print(
         json.dumps(
             {
                 "output": str(version_path.relative_to(root)),
-                "latest": str(latest_path.relative_to(root)),
                 "manifest": str(manifest_path.relative_to(root)),
                 "counts": project_counts,
                 "changes": delta,
@@ -633,7 +652,7 @@ def verify_document(root: Path, version: str) -> None:
     manifest_path = find_manifest(root, version)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     version_path = manifest_path.parent / manifest["output"]
-    latest_path = manifest_path.parent / manifest["latest"]
+    latest_path = manifest_path.parent / manifest.get("latest", manifest["output"])
     errors = []
     if not version_path.is_file():
         errors.append(f"버전 파일 없음: {version_path}")
@@ -669,7 +688,8 @@ def parser() -> argparse.ArgumentParser:
     sub = cli.add_subparsers(dest="command", required=True)
     build = sub.add_parser("build")
     build.add_argument("root", type=Path)
-    build.add_argument("--version", required=True)
+    build.add_argument("--version", help="최초 v0.1, 이후 현재 버전 유지. 버전 변경 요청 시에만 지정")
+    build.add_argument("--freeze", action="store_true", help="명시적 배포·동결 요청 시에만 사용")
     build.add_argument("--date", required=True)
     build.add_argument("--summary", required=True)
     build.add_argument("--author", default="")

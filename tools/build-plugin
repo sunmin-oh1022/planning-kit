@@ -33,6 +33,7 @@ PACKAGE_PAYLOAD = [
     ("docs/RELEASE-1.2.2.md", "docs/RELEASE-1.2.2.md"),
     ("docs/RELEASE-1.2.3-rc.1.md", "docs/RELEASE-1.2.3-rc.1.md"),
     ("docs/RELEASE-1.3.0.md", "docs/RELEASE-1.3.0.md"),
+    ("docs/RELEASE-1.3.1.md", "docs/RELEASE-1.3.1.md"),
 ]
 
 EXCLUDE = {".DS_Store", "__pycache__", ".build", "dist"}
