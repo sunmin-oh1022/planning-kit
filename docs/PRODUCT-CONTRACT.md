@@ -37,6 +37,9 @@
 | `track` | `lite` / `standard` / `large` | 설치된 문서 세트 규모. |
 | `codeLayer` | boolean | 코드 레이어 규칙의 설치 여부. |
 | `baselines` | `{relativePath: digest}` | Plugin 파일의 사용자 수정·업그레이드 충돌 판정용. Studio는 내용을 수정하지 않는다. |
+| `layout` (1.4.0~, 선택) | 구조 선언 객체, 계약 v1 | 프로젝트 구조의 1순위 출처. 없으면 킷 표준. 필드·규칙은 `rules/methodology/indexing.md` §1.5 와 Studio `decisions/구조-프로필-설계.md` §3 이 같은 내용이다. 계약에 맞지 않으면 양쪽 모두 전체를 기본값으로 읽고 오류를 보고한다. |
+
+`kit-install` 은 위 관리 키 외의 키를 내용 검사 없이 보존한다(1.4.0~). 새 키를 추가할 때 Plugin 이 그 키를 지워 버리는 일이 없다.
 
 안정 팩 ID: `automation-hooks`, `confluence-sync`, `decision-log`, `designspec`, `spec-verify`, `ux-review`.
 
@@ -73,6 +76,7 @@
 | 파생 상태 | `ROADMAP.md`는 진척판이며 요건·일정의 단일 진실이 아니다. Studio는 REQ·INDEX·status를 우선한다. |
 
 - ID: `REQ|POL|SCR|TC|FLOW-###` 또는 도메인형 `REQ-{DOMAIN}-####` 등. FEAT는 `FEAT-##` / `FEAT-{DOMAIN}-##` 로컬 ID다.
+- `layout.id.order` 가 `domain-first` 면 ID는 `{DOMAIN}-REQ-###`(영역 한 칸 허용), 문서는 `domains.root` 패턴의 도메인 폴더(예: `docs/STR/REQ.md`·`docs/STR/INDEX.md`·`docs/STR/FEAT.md`·`docs/STR/screens/STR-SCR-001.md`)에 있다. 앞 접두사 없는 `REQ-001`·번호 뒤에 `-숫자` 가 이어지는 이름은 산출물이 아니며, `referenceOnly` 경로의 ID는 세지 않는다.
 - REQ `status`: `draft`, `reviewed`, `approved`, `implementing`, `done`, `deprecated`.
 - REQ `priority`: `must`, `should`, `could`, `won't`(MoSCoW).
 - FEAT 상태: `확정`, `협의`, `보류`. 어휘를 Studio가 임의로 재정의하지 않는다.
@@ -115,6 +119,7 @@
 
 | Plugin | 판정 | 변경된 계약 | Studio 조치·교차 검증 | 결과·근거 |
 | --- | --- | --- | --- | --- |
+| 1.4.0 | **교차 검증 필요** | `kit.json` 에 선택 키 `layout` 추가(Studio 와 공유하는 구조 선언 v1) 및 관리 외 키 보존. 선언 시 도메인 우선 ID·도메인 폴더를 읽는다. `check-docs.sh` 출력: `✓ CHECKLIST.md` 줄 제거, FEAT 가드 오판 해소, 선언 시 도메인별 줄 추가 — 줄 머리 `✓/!/✗`·마지막 요약·exit code 계약은 유지. 신규 세팅에서 `CHECKLIST.md`·`SHARE.md` 제외(Studio `REQUIRED_PATHS` 아님). | Studio 수정 없음 — 구조 선언 판독은 Studio be177ef 까지 이미 구현. 신규 3트랙·1.3.1 업그레이드 픽스처를 실제 Studio 파서로 교차 검증, 도메인 우선 사본에서 Plugin 이 보존한 `layout` 을 Studio 가 `source: kit` 로 읽음. | 2026-11-25: 전체 자동 테스트 통과(신규 12건), verify-upgrade.py 사용자 파일 35개 보존, verify-studio.mjs 통과, 도메인 우선 사본 Studio 요건 76·화면 19 = 기준서 수치. Plugin 소스 be47800·dee0fcd, Studio be177ef. RELEASE-1.4.0.md 참조. |
 | 1.3.1 | **영향 없음** | 기준서 내부 HTML/manifest/CLI만 변경. §3의 JSON·문서 구조·상태·팩 ID·검증 출력 유지. | Studio 수정 없음. Plugin 단독 검증. | 2026-11-02: 전체 62 tests PASS. 변경과 기준서 CLI 호환 주의사항은 RELEASE-1.3.1.md 참조. |
 | 1.3.0 (미배포) | **교차 검증 필요** | 기존 외부 JSON·팩 ID·상태·검증 출력 유지. 기준서 HTML/manifest/개정 이력 파생본 및 매뉴얼 내부 자산 추가·개선. | 신규 3트랙/1.2.2 업그레이드 실제 Studio 파서 및 기준서 추가 후 집계 확인. Studio 수정 없음. | 2026-10-26: 58 unit tests, verify-upgrade.py 사용자 파일 35개 보존, verify-studio.mjs 및 doctor/check-docs 통과. RELEASE-1.3.0.md 참조. 공식 패키지 해시 승인·공개 배포는 미수행. |
 | 1.1.0 | **교차 검증 필요** | 기존 JSON·ID·상태·check-docs 출력 유지. 팝업 규칙·선택 검사 목록·별도 검사 명령·빌드 기록 추가. 팩 재설치 안내/설정 보존. | Studio 실제 파서로 신규 3트랙 및 기존 업그레이드 교차 검증. 공식 패키지 해시 승인 등록은 배포 전 별도. | `tests/verify-upgrade.py`, `tests/verify-studio.mjs`, `tests/test_designspec_*.py`. 결과는 docs/RELEASE-1.1.0.md 참조. |

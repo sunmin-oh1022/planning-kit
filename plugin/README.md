@@ -3,7 +3,7 @@
 Claude를 **기획 코치**로 만드는 플러그인. 설치하면 "기획 시작하자"라는 말 한마디로 프로젝트 폴더에 기획 문서 체계가 세팅되고, 이후 요구사항 정리 → 화면 확인 → 화면설계서 산출까지 코치와 대화하며 진행합니다.
 
 > 사용자-facing 제품명은 **PlanningKit Plugin**. 기존 설치 호환성을 위해 매니페스트·파일·JSON의 기술 ID `planning-kit`은 유지합니다.
-> 현재 버전은 **1.3.1 (로컬 설치 완료·공개 패키지 미배포)**입니다. Releasekit Studio 외부 계약과 릴리스별 영향도 체크리스트는 패키지의 `docs/PRODUCT-CONTRACT.md`와 [소스 저장소의 제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
+> 현재 버전은 **1.4.0**입니다. Releasekit Studio 외부 계약과 릴리스별 영향도 체크리스트는 패키지의 `docs/PRODUCT-CONTRACT.md`와 [소스 저장소의 제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
 
 ## 사용법
 
@@ -261,3 +261,7 @@ find . -path ./.git -prune -o -print | LC_ALL=C grep -n '[^ -~]' && echo "비ASC
 ## v1.3.1 — 통합 기획 기준서 작업본·탐색 개선
 
 현재 버전 HTML을 갱신하고 명시적 요청 시에만 버전업·동결합니다. GNB/메뉴 정렬, 업무명 별칭과 코드 검색, 표지·개정 이력 표시 및 검증을 개선했습니다. 기존 1.3.0 보존본 전환 기준과 CLI 변경은 [변경 내역](../docs/RELEASE-1.3.1.md)을 참조하세요.
+
+## v1.4.0 — 도메인 우선 구조 선언과 기본 문서 정리
+
+`.planning/kit.json` 의 `layout` 으로 도메인이 앞에 오는 구조(`STR-REQ-001`, `docs/STR/`)를 선언하면 문서 검사·인덱스·통합 기획 기준서가 그 구조로 읽습니다. Releasekit Studio 와 같은 계약이고, 업그레이드가 선언을 지우지 않습니다. 새 프로젝트에는 `CHECKLIST.md`·`SHARE.md` 를 만들지 않습니다. 상세는 [변경 내역](../docs/RELEASE-1.4.0.md)을 참조하세요.

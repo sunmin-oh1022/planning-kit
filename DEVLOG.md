@@ -129,3 +129,8 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 - 기존 프로젝트 파일은 지우지 않는다. `kit-install core` 가 "더 이상 쓰지 않는 문서"로 알리고, 기준선 기록에서 빼서 사용자가 지워도 doctor 가 '사라진 킷 파일'로 오판하지 않게 했다(`RETIRED_FILES`).
 - 검증: 신규 설치 ALL GREEN, 01_AML 사본 업그레이드 시 두 파일 보존+안내+기준선 제거, Glocal 사본 check-docs 차이는 `✓ CHECKLIST.md` 한 줄, verify-upgrade(1.3.1 → 현재) PASS, 전체 테스트 통과.
 - 남은 후보(이번엔 안 함): GUIDE·SETUP 은 프로젝트마다 복사되는 킷 사용설명서이고, README 는 킷 소개가 프로젝트 README 로 그대로 남는 곳이 있다.
+
+### 2026-11-25 · 1.4.0 릴리스
+- 영향도 판정 **교차 검증 필요**(kit.json `layout` 추가·관리 외 키 보존, check-docs 출력 변화). Studio 수정 없음(be177ef 까지 구조 선언 판독 구현). 근거는 docs/PRODUCT-CONTRACT.md §6·docs/RELEASE-1.4.0.md.
+- 패키지 163개 파일, 패키지 안 설치기로 1.3.1 업그레이드 35개 보존·신규 3트랙 ALL GREEN·verify-studio 통과.
+- 1.1.0 시절 남은 문서 수정 정리: README-github 이력에 1.1.0~1.2.2 를 바로 넣고, 시작-안내의 '1.1 업데이트 적용' 절을 버전 공통 '업데이트 적용' 절로 바꿨다. 같은 파일이 NFD·NFC 두 이름으로 추적되던 중복 기록(NFD)을 뺐다.
