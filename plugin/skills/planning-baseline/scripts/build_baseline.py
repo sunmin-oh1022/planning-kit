@@ -16,6 +16,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit_layout  # noqa: E402 — 프로젝트 구조 선언(.planning/kit.json 의 layout) 판독, 킷과 같은 계약
+
 
 DEFAULT_GROUPS = [
     {
@@ -93,8 +96,25 @@ def load_config(root: Path) -> dict:
     return data
 
 
-def discover(root: Path, config: dict) -> tuple[list[dict], list[Path], list[str]]:
-    groups = config.get("groups") or DEFAULT_GROUPS
+def domain_groups(root: Path, layout: dict) -> list[dict]:
+    """구조가 선언된 프로젝트의 기본 묶음 — 루트 docs/ 문서마다 도메인 폴더의 같은 문서를 잇는다.
+    (도메인 우선 프로젝트는 루트 docs/REQ.md 가 이동 안내이고 본문은 docs/STR/REQ.md 에 있다)"""
+    dirs = [d for _, d in kit_layout.domain_dirs(root, layout)]
+    groups = []
+    for group in DEFAULT_GROUPS:
+        files = list(group.get("files", []))
+        globs = list(group.get("globs", []))
+        for d in dirs:
+            files += [d + value[len("docs"):] for value in group.get("files", []) if value.startswith("docs/")]
+            globs += [d + value[len("docs"):] for value in group.get("globs", []) if value.startswith("docs/")]
+        groups.append({**group, "files": files, "globs": globs})
+    return groups
+
+
+def discover(root: Path, config: dict, layout: dict | None = None) -> tuple[list[dict], list[Path], list[str]]:
+    groups = config.get("groups")
+    if not groups:
+        groups = domain_groups(root, layout) if layout else DEFAULT_GROUPS
     if not isinstance(groups, list):
         raise ValueError("baseline.json의 groups는 배열이어야 합니다.")
     seen: set[Path] = set()
@@ -109,8 +129,8 @@ def discover(root: Path, config: dict) -> tuple[list[dict], list[Path], list[str
             candidate = safe_project_path(root, str(value))
             if candidate.is_file() and candidate.suffix.lower() == ".md":
                 group_files.append(candidate)
-            else:
-                omitted.append(str(value))
+            elif not (layout and value not in [f for g in DEFAULT_GROUPS for f in g.get("files", [])]):
+                omitted.append(str(value))  # 도메인 폴더에 없는 문서는 '빠진 문서'로 세지 않는다
         for pattern in raw_group.get("globs", []):
             if ".." in Path(str(pattern)).parts:
                 raise ValueError(f"프로젝트 밖 glob은 사용할 수 없습니다: {pattern}")
@@ -171,11 +191,19 @@ def is_table_separator(line: str) -> bool:
     return bool(cells) and all(re.fullmatch(r":?-{3,}:?", cell.replace(" ", "")) for cell in cells)
 
 
+def heading_slug(text: str) -> str:
+    """GitHub 자동 앵커와 같은 규칙 — 원문의 `[…](#앵커)` 가 가리키는 이름."""
+    raw = unquote(text).lower()
+    raw = re.sub(r"[^\w\s-]", "", raw, flags=re.UNICODE)
+    return "".join("-" if ch.isspace() else ch for ch in raw).strip("-")
+
+
 class MarkdownRenderer:
     def __init__(self, root: Path, aliases: dict[str, str]):
         self.root = root
         self.aliases = aliases
         self.assets: dict[str, dict] = {}
+        self.current: str | None = None  # 지금 그리는 문서의 id — 문서 안 앵커의 범위
 
     def inline(self, value: str, source: Path) -> str:
         tokens: list[str] = []
@@ -226,7 +254,10 @@ class MarkdownRenderer:
 
         def link(match: re.Match) -> str:
             label, raw_url = match.group(1), match.group(2).strip()
-            if raw_url.startswith(("http://", "https://", "mailto:", "#")):
+            if raw_url.startswith("#") and len(raw_url) > 1 and self.current:
+                # 문서 안 앵커 — 여러 문서를 한 파일에 합치므로 문서 id 로 범위를 둔다
+                href = f"#{self.current}--{heading_slug(raw_url[1:])}"
+            elif raw_url.startswith(("http://", "https://", "mailto:", "#")):
                 href = raw_url
             else:
                 target = (source.parent / unquote(raw_url)).resolve()
@@ -252,6 +283,10 @@ class MarkdownRenderer:
         return escaped
 
     def render(self, text: str, source: Path) -> str:
+        try:
+            self.current = self.aliases.get(source.relative_to(self.root).as_posix().lower())
+        except ValueError:
+            self.current = None
         text, _ = strip_frontmatter(text)
         lines = text.splitlines()
         output: list[str] = []
@@ -278,7 +313,8 @@ class MarkdownRenderer:
             heading = re.match(r"^(#{1,6})\s+(.+)$", line)
             if heading:
                 level = len(heading.group(1))
-                output.append(f"<h{level}>{self.inline(heading.group(2), source)}</h{level}>")
+                anchor = f' id="{html.escape(self.current)}--{html.escape(heading_slug(heading.group(2)), quote=True)}"' if self.current else ""
+                output.append(f"<h{level}{anchor}>{self.inline(heading.group(2), source)}</h{level}>")
                 index += 1
                 continue
             if index + 1 < len(lines) and "|" in line and is_table_separator(lines[index + 1]):
@@ -360,30 +396,48 @@ def without_fenced_examples(text: str) -> str:
     return "\n".join(lines)
 
 
-def counts(documents: list[dict]) -> dict[str, int]:
+def counts(documents: list[dict], layout: dict | None = None) -> dict[str, int]:
+    """기준서 표지의 수치. 구조 선언이 있으면 그 ID 순서로 센다 —
+    도메인 우선 프로젝트에서 종류 먼저 패턴으로 세면 STR-REQ-001·KYC-REQ-001 이 REQ-001 하나로 합쳐진다."""
+    if layout and layout["id"]["order"] == "domain-first":
+        req_re = re.compile(kit_layout.id_pattern("REQ", layout))
+        dec_re = re.compile(r"(?<![A-Za-z0-9-])[A-Z][A-Z0-9]{0,7}-DEC-\d+(?![A-Za-z0-9]|-\d)")
+        feat_row = re.compile(r"^\|\s*(?:[A-Z][A-Z0-9]*-FEAT-[A-Za-z0-9-]+|\d+)\s*\|")
+    else:
+        req_re = re.compile(r"\bREQ-(?:[A-Z][A-Z0-9]{0,7}-)*\d{3,4}\b")
+        dec_re = re.compile(r"\b(?:DEC-[A-Z0-9-]+|D\d+)\b")
+        feat_row = re.compile(r"^\|\s*(?:FEAT-[A-Za-z0-9-]+|\d+)\s*\|")
     requirements: set[str] = set()
     decisions: set[str] = set()
     questions: set[str] = set()
     feature_rows = 0
     for document in documents:
         name = Path(document["relative"]).name
+        if layout and kit_layout.is_reference_only(document["relative"], layout):
+            continue
         text = without_fenced_examples(document["text"])
         if name == "REQ.md":
-            requirements.update(
-                re.findall(r"\bREQ-(?:[A-Z][A-Z0-9]{0,7}-)*\d{3,4}\b", text)
-            )
+            requirements.update(req_re.findall(text))
         elif name == "DECISIONS.md":
-            decisions.update(re.findall(r"\b(?:DEC-[A-Z0-9-]+|D\d+)\b", text))
+            decisions.update(dec_re.findall(text))
         elif name == "QUESTIONS.md":
             questions.update(re.findall(r"\bQ\d+\b", text))
         if name.startswith("FEAT"):
             feature_rows += sum(
                 1
                 for line in text.splitlines()
-                if re.match(r"^\|\s*(?:FEAT-[A-Za-z0-9-]+|\d+)\s*\|", line)
+                if feat_row.match(line)
             )
-    screens = sum(1 for document in documents if "/screens/" in f"/{document['relative']}")
-    flows = sum(1 for document in documents if "/flows/" in f"/{document['relative']}")
+    if layout and layout["id"]["order"] == "domain-first":
+        # 파일 = ID 규칙. 루트에 남은 옛 `SCR-001.md`(도메인 문서로 보내는 이동 안내)는 세지 않는다.
+        scr_re = re.compile(kit_layout.id_pattern("SCR", layout))
+        flow_re = re.compile(kit_layout.id_pattern("FLOW", layout))
+        live = [d for d in documents if not kit_layout.is_reference_only(d["relative"], layout)]
+        screens = sum(1 for d in live if scr_re.fullmatch(Path(d["relative"]).stem))
+        flows = sum(1 for d in live if flow_re.fullmatch(Path(d["relative"]).stem))
+    else:
+        screens = sum(1 for document in documents if "/screens/" in f"/{document['relative']}")
+        flows = sum(1 for document in documents if "/flows/" in f"/{document['relative']}")
     return {
         "documents": len(documents),
         "requirements": len(requirements),
@@ -483,7 +537,11 @@ def navigation_title(stem: str, title: str) -> str:
 
 def build_document(root: Path, args: argparse.Namespace) -> tuple[Path, Path, Path]:
     config = load_config(root)
-    groups, selected, omitted = discover(root, config)
+    structure = kit_layout.read(root)
+    for error in structure["errors"]:
+        print(f"⚠️  구조 선언 오류 — 킷 표준 구조로 읽습니다: {error}", file=sys.stderr)
+    layout = structure["layout"] if structure["source"] == "kit" else None
+    groups, selected, omitted = discover(root, config, layout)
     docs_dir = root / "docs"
     docs_dir.mkdir(exist_ok=True)
     stem = str(config.get("output_stem") or "통합기획기준서")
@@ -529,7 +587,7 @@ def build_document(root: Path, args: argparse.Namespace) -> tuple[Path, Path, Pa
             aliases[metadata["name"].lower()] = identifier
 
     title = str(config.get("title") or infer_title(root, documents))
-    project_counts = counts(documents)
+    project_counts = counts(documents, layout)
     previous = previous_manifest(docs_dir, stem, version)
     delta = changes(previous, documents)
     renderer = MarkdownRenderer(root, aliases)

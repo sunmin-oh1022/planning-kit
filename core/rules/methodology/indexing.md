@@ -61,6 +61,53 @@
 - **임시 ID 금지** — `REQ-TEMP-1` 같은 건 인덱스를 오염시킨다. 발번 즉시 정식 도메인으로.
 - **suffix(`-a`, `-b`) 금지** — 같은 REQ 의 케이스가 여러 개여도 `TC-003a/b/c` 식 알파벳 접미사를 붙이지 않는다. 케이스마다 별도 번호 (`TC-003 / TC-004 / TC-005`) 를 부여한다. 이유: ① 검사 스크립트의 ID 포맷 규칙(`TC-###`)이 깨짐 ② 인덱스 정렬·grep 이 흐려짐. **REQ → TC 가 1:N 일 때는 REQ 표의 'TC' 칸에 쉼표로 나열한다** (예: `TC-003, TC-004, TC-005`).
 
+### 1.5 두 번째 형식 — 도메인 우선 (선언할 때만)
+
+§ 1.1~1.3 은 **종류가 앞**이다(`REQ-AUTH-0001`, `docs/domains/auth/`). 도메인이 사실상 별개 업무이고 ID 가 이미 바깥(위키·현업 문서)에 나간 프로젝트는 **도메인이 앞**인 형식을 쓴다. 킷은 이 형식도 정식으로 받는다. 단, **선언해야** 한다 — 검사·인덱스·기준서 도구와 Releasekit Studio 가 선언을 읽고 구조를 정한다. 문서 모양을 보고 추정하지 않는다.
+
+| 항목 | 킷 표준 (종류 먼저) | 도메인 우선 |
+| --- | --- | --- |
+| ID | `REQ-STR-0001` | `STR-REQ-001` · 영역 한 칸 허용 `STR-REQ-AUTH-0001` |
+| 도메인 문서 | `docs/domains/str/REQ.md` | `docs/STR/REQ.md` (폴더 패턴은 선언으로 정한다) |
+| 화면·흐름 | `docs/screens/SCR-001.md` | `docs/STR/screens/STR-SCR-001.md` (파일명 = ID) |
+| INDEX | 루트 `docs/INDEX.md` 하나 | 도메인 폴더의 `INDEX.md` (없으면 루트 INDEX 로 간다) |
+| 기능·결정 | `docs/FEAT-STR.md` · `docs/DECISIONS.md` | `docs/STR/FEAT.md` · `docs/STR/DECISIONS.md` |
+
+**선언** — `.planning/kit.json` 의 `layout` 키. Studio 와 같은 계약(v1)이고, `kit-install` 업그레이드가 지우지 않는다.
+```json
+"layout": {
+  "version": 1,
+  "id": { "order": "domain-first" },
+  "domains": { "root": "docs/{DOMAIN}", "codes": ["STR", "KYC"] },
+  "prototypeRoots": ["mocks/"],
+  "referenceOnly": ["docs/evidence/", "docs/meetings/"]
+}
+```
+
+| 필드 | 필수 | 뜻 | 기본값 |
+| --- | --- | --- | --- |
+| `version` | 예 | 계약 버전. 지금은 `1` | — |
+| `id.order` | 예 | `type-first` · `domain-first` | `type-first` |
+| `domains.root` | 아니요 | 도메인 폴더 패턴. `{domain}`(소문자 폴더)·`{DOMAIN}`(대문자 폴더)을 경로 한 칸으로 정확히 한 번 | `docs/domains/{domain}` |
+| `domains.codes` | 아니요 | 도메인 코드(`^[A-Z][A-Z0-9]*$`). 비우면 패턴에 맞는 폴더를 모두 도메인으로 본다 | `[]` |
+| `prototypeRoots` | 아니요 | 화면설계 폴더 | `["prototype/"]` |
+| `referenceOnly` | 아니요 | 근거 자료 경로. 여기 있는 ID 는 산출물로 세지 않는다 | `[]` |
+
+규칙:
+- 경로는 프로젝트 루트 기준 상대 경로, `/` 구분. `..`·절대 경로·빈 칸은 쓸 수 없다.
+- **선언이 계약에 맞지 않으면 도구는 킷 표준으로 읽고 어긋난 필드를 오류로 보고한다.** 일부 필드만 골라 쓰지 않는다 — 반쯤 맞는 구조로 읽으면 수치가 조용히 틀린다. `kit-install doctor` 와 `check-docs.sh` §1 이 오류를 보여 준다.
+- 도메인 우선에서 **앞 접두사 없는 `REQ-001` 은 산출물이 아니다** — 그 프로젝트에서는 외부 원본 번호이거나 옛 ID 다. 외부 번호는 `rfp:` 같은 출처 줄에 적는다.
+- **번호 뒤에 `-숫자` 가 이어지면 ID 가 아니다.** `KYC-REQ-MERGE-2026-11-17.md` 같은 파일명을 산출물로 세지 않기 위해서다.
+- 종류·자릿수 규칙(§ 1.4 발번 규칙, 3~4자리)은 두 형식이 같다.
+- 루트 `docs/PRD.md`·`REQ.md` 같은 파일은 도메인 문서로 보내는 이동 안내여도 된다. 검사는 그 문서가 도메인 폴더 중 하나에 있으면 갖춘 것으로 본다.
+
+**도구가 하는 일**
+- `scripts/check-docs.sh` — 도메인마다 본문 ↔ 그 도메인 INDEX 동기화, 중복·포맷·추적(TC → REQ, FEAT 참조)을 선언된 ID 순서로 본다. 도메인별 `BACKLOG.md`·`SCHEDULE.md`·`DECISIONS.md` 도 함께 본다.
+- `scripts/build-index.sh [DOMAIN] [--write]` — 도메인 INDEX 를 그 도메인 본문에서 다시 그린다. INDEX 에 `## 기능 요건`·`## 비기능 요건` 절이 없으면 `| ID |` 로 시작하는 첫 표를 바꾼다.
+- 통합 기획 기준서(`planning-baseline`) — 도메인 폴더 문서를 함께 묶고, 표지 수치를 선언된 ID 순서로 센다.
+
+> 형식을 바꾸는 것(종류 먼저 ↔ 도메인 우선)은 ID 마이그레이션이다. 한 커밋으로 끝내고 대응표를 남긴다(§ 9). 선언만 바꾸고 문서를 그대로 두면 검사가 전부 끊긴 참조로 잡는다.
+
 ---
 
 ## 2. 다축 인덱싱 (ID 외에 더 필요한 것)

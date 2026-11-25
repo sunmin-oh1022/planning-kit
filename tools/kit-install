@@ -86,9 +86,16 @@ def _write_kit_manifest(dst: Path, add_pack: str = None, track: str = None,
     f = d / KIT_MANIFEST
     data = {"kitVersion": ver, "installedAt": None, "packs": [], "track": "standard",
             "codeLayer": False, "baselines": {}}
+    # 이 함수가 관리하지 않는 키(구조 선언 `layout` 등)는 그대로 둔다.
+    # 종전에는 알려진 키만 남기고 다시 써서, 손으로 적은 `layout` 이 업그레이드 한 번에 사라졌다.
+    # 내용 검사는 하지 않는다 — 읽는 쪽(scripts/kit_layout.py · Studio)이 계약을 검사한다.
+    extra = {}
     if f.is_file():
         try:
             old = json.loads(f.read_text(encoding="utf-8"))
+            if not isinstance(old, dict):
+                raise json.JSONDecodeError("not an object", "", 0)
+            extra = {k: v for k, v in old.items() if k not in data}
             if isinstance(old.get("packs"), list):
                 data["packs"] = [p for p in old["packs"] if isinstance(p, str)]
             if isinstance(old.get("track"), str):
@@ -110,6 +117,7 @@ def _write_kit_manifest(dst: Path, add_pack: str = None, track: str = None,
         data["packs"].append(add_pack)
     data["packs"].sort()
     data["installedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    data.update(extra)
     tmp = f.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(f)  # 원자적 교체 — 중간 상태의 반쪽 파일을 남기지 않는다
@@ -811,6 +819,29 @@ def cmd_uninstall(args):
 
 
 # ---------- 명령: doctor ----------
+def _doctor_layout(dst: Path):
+    """구조 선언(kit.json 의 layout)을 계약대로 읽히는지 보여 준다. 선언이 없으면 조용히 넘어간다."""
+    sys.path.insert(0, str(KIT_ROOT / "core" / "scripts"))
+    try:
+        import kit_layout
+    except ImportError:
+        return
+    finally:
+        sys.path.pop(0)
+    r = kit_layout.read(dst)
+    if not r["declared"]:
+        return
+    if r["errors"]:
+        print(f"  [❌] 구조 선언  계약에 맞지 않아 킷 표준으로 읽는다 — 고칠 곳 {len(r['errors'])}개:")
+        for e in r["errors"]:
+            print(f"        · {e}")
+        return
+    lay = r["layout"]
+    codes = [c for c, _ in kit_layout.domain_dirs(dst, lay)]
+    print(f"  [✅] 구조 선언  {lay['id']['order']} · 도메인 폴더 {lay['domains']['root']}"
+          f" · 도메인 {', '.join(codes) or '없음'}")
+
+
 def cmd_doctor(args):
     dst = Path(args.project_dir).resolve()
     manifest_packs = []
@@ -829,6 +860,7 @@ def cmd_doctor(args):
             print(f"  [✅] 구성 기록  kit {m.get('kitVersion','?')} · 트랙 {m.get('track','standard')}"
                   f"{' · 코드 레이어' if m.get('codeLayer') else ' · 기획 전용'}"
                   f" · packs {m.get('packs') or '없음'} · {m.get('installedAt','?')}")
+            _doctor_layout(dst)
         except json.JSONDecodeError:
             print(f"  [❌] 구성 기록  {PLANNING_DIR}/{KIT_MANIFEST} 형식 오류 — 재설치하면 다시 씁니다")
     else:

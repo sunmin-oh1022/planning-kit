@@ -7,7 +7,7 @@
 #   - `(TODO …)` 플레이스홀더 잔여 수 — Phase 1 채움 진행 신호
 #   - 수용 기준 문형 (경고만 — templates.md ★ 수용 기준 문형)
 #   - 인덱스 정합성 (rules/methodology/indexing.md 기반)
-#       · ID 포맷 (REQ-### 또는 REQ-{DOMAIN}-####)
+#       · ID 포맷 (REQ-### 또는 REQ-{DOMAIN}-#### — 도메인 우선 선언 시 {DOMAIN}-REQ-###)
 #       · 본문 ↔ INDEX.md 동기화 (집합 차이)
 #       · 중복 ID
 #       · 추적 끊김 (TC → REQ, REQ → TC/SCR)
@@ -41,6 +41,61 @@ if [ -f .planning/kit.json ]; then
   grep -q '"codeLayer"[[:space:]]*:[[:space:]]*false' .planning/kit.json && CODE_LAYER=0
 fi
 
+# 구조 선언 — .planning/kit.json 의 layout (rules/methodology/indexing.md §1.5)
+# 선언이 없으면 아래 변수는 기본값 그대로이고, 모든 검사가 종전과 똑같이 돈다.
+# 선언이 있을 때만 도메인 폴더(docs/{DOMAIN} 등)와 도메인 우선 ID(STR-REQ-001)로 읽는다.
+LAYOUT_DECLARED=0; LAYOUT_SOURCE=default; LAYOUT_ORDER=type-first; LAYOUT_ROOT=''
+LAYOUT_ERRORS=(); DOMAIN_CODES=(); DOMAIN_DIRS=(); REF_ONLY=(); PROTO_ROOTS=(prototype)
+LAYOUT_LOAD_FAIL=0
+if [ -f .planning/kit.json ] && grep -q '"layout"' .planning/kit.json; then
+  if LAYOUT_SH=$(python3 scripts/kit_layout.py shell . 2>/dev/null); then
+    eval "$LAYOUT_SH"
+  else
+    LAYOUT_LOAD_FAIL=1
+  fi
+fi
+DECL=0; [ "$LAYOUT_SOURCE" = kit ] && DECL=1
+
+# 참조 전용 경로(layout.referenceOnly) 아래 파일을 걸러 낸다 — 근거 자료의 ID 는 산출물이 아니다
+not_ref_only() {
+  local f r skip
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    skip=0
+    for r in ${REF_ONLY[@]+"${REF_ONLY[@]}"}; do
+      case "$f" in "$r"|"$r"/*) skip=1; break ;; esac
+    done
+    [ "$skip" = 0 ] && printf '%s\n' "$f"
+  done
+}
+
+# 도메인 폴더 안에서 이름 패턴에 맞는 파일 — 선언이 있으면 선언된 도메인 폴더, 없으면 docs/domains (종전 그대로)
+domain_find() {  # $@ = -name 패턴들 (하나 이상이면 OR)
+  local d expr=() n
+  for n in "$@"; do [ ${#expr[@]} -gt 0 ] && expr+=(-o); expr+=(-name "$n"); done
+  if [ "$DECL" = 1 ]; then
+    for d in ${DOMAIN_DIRS[@]+"${DOMAIN_DIRS[@]}"}; do
+      find "$d" \( "${expr[@]}" \) 2>/dev/null | sort
+    done | not_ref_only
+  else
+    find docs/domains \( "${expr[@]}" \) 2>/dev/null
+  fi
+}
+
+# 루트 docs/ 의 기획 문서가 도메인 폴더에 있는가 (선언된 구조에서 §1 골격 판정)
+in_domain() {  # $1 = docs/... 경로. 찾으면 첫 위치를 출력
+  local rel="${1#docs/}" d f
+  for d in ${DOMAIN_DIRS[@]+"${DOMAIN_DIRS[@]}"}; do
+    case "$rel" in
+      screens/SCR-001.md) f=$(find "$d/screens" -name '*SCR*.md' 2>/dev/null | sort | head -1) ;;
+      flows/FLOW-001.md)  f=$(find "$d/flows" -name '*FLOW*.md' 2>/dev/null | sort | head -1) ;;
+      *) f=""; [ -e "$d/$rel" ] && f="$d/$rel" ;;
+    esac
+    [ -n "$f" ] && { printf '%s' "$f"; return 0; }
+  done
+  return 1
+}
+
 # 어느 트랙에서나 있어야 하는 것 — 킷의 뼈대
 PATHS=(
   CLAUDE.md ROADMAP.md SETUP.md
@@ -73,8 +128,19 @@ fi
 if [ "$CODE_LAYER" = "1" ]; then
   PATHS+=(rules/architecture.md rules/commands.md rules/domain.md)
 fi
+if [ "$LAYOUT_LOAD_FAIL" = 1 ]; then
+  miss "구조 선언(.planning/kit.json 의 layout)을 읽지 못했다 — python3 와 scripts/kit_layout.py 를 확인한다"
+elif [ "$LAYOUT_DECLARED" = 1 ] && [ "$DECL" = 0 ]; then
+  miss "구조 선언이 계약에 맞지 않아 킷 표준 구조로 읽었다 — 고칠 곳:"
+  for e in "${LAYOUT_ERRORS[@]}"; do printf '    · %s\n' "$e"; done
+elif [ "$DECL" = 1 ]; then
+  ok "구조 선언 — $LAYOUT_ORDER · 도메인 폴더 $LAYOUT_ROOT · 도메인 ${DOMAIN_CODES[*]:-없음}"
+fi
+
 for p in "${PATHS[@]}"; do
-  if [ -e "$p" ] || [ -L "$p" ]; then ok "$p"; else miss "$p"; fi
+  if [ -e "$p" ] || [ -L "$p" ]; then ok "$p"
+  elif [ "$DECL" = 1 ] && [ "${p#docs/}" != "$p" ] && alt=$(in_domain "$p"); then ok "$p — 도메인 폴더에 있음 ($alt)"
+  else miss "$p"; fi
 done
 
 # ---- 설치된 팩의 골격 (팩이 없으면 검사 자체를 건너뛴다) ----
@@ -154,14 +220,34 @@ fi
 # INDEX.md 에서는 '| REQ-XXX |' 형태에서 추출
 section "6. 인덱스 정합성"
 
+# ID 문법 — 구조 선언의 id.order 를 따른다.
+#   type-first  (킷 표준): REQ-001 · REQ-AUTH-0001 · REQ-AUTH-LOGIN-0001
+#   domain-first (선언 시): STR-REQ-001 · STR-REQ-AUTH-0001
+#     — 번호 뒤에 `-숫자` 가 이어지면 ID 가 아니다(`KYC-REQ-MERGE-2026-11-17` 같은 파일명) → drop_nonid 가 버린다.
+#     — 앞 접두사 없는 `REQ-001` 은 외부 원본 번호이거나 옛 ID 라 세지 않는다.
+if [ "$LAYOUT_ORDER" = domain-first ]; then
+  idre() { printf '[A-Z][A-Z0-9]{0,7}-%s(-[A-Z][A-Z0-9]{0,5})?-[0-9]{3,4}(-[0-9]+)?' "$1"; }
+  drop_nonid() { grep -vE -- '-[0-9]{3,4}-[0-9]+$' || true; }
+  id_type() { local r="${1#*-}"; printf '%s' "${r%%-*}"; }
+  REQ_HEAD_RE='^### [A-Z][A-Z0-9]*-REQ-'
+  ID_FMT_HINT='{DOMAIN}-REQ-### 또는 {DOMAIN}-REQ-{AREA}-####'
+else
+  idre() { printf '%s-([A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4}' "$1"; }
+  drop_nonid() { cat; }
+  id_type() { printf '%s' "${1%%-*}"; }
+  REQ_HEAD_RE='^### REQ-'
+  ID_FMT_HINT='REQ-### 또는 REQ-{DOMAIN}-####'
+fi
+
 # 임시 작업 파일 (mktemp 없는 환경 대비 변수로 캡쳐)
 extract_ids() {
   # $1: 정규식 prefix(REQ|POL|SCR|TC|FLOW), $2..: 파일들
   # 본문에서 ### 헤더 형식의 ID 만 단일 진실로 인정 (표는 사람 요약용)
   local prefix="$1"; shift
   strip_code_blocks "$@" \
-    | grep -hoE "^### ${prefix}-([A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4}" \
+    | grep -hoE "^### $(idre "$prefix")" \
     | sed 's/^### //' \
+    | drop_nonid \
     | sort -u
 }
 
@@ -169,8 +255,9 @@ extract_ids() {
 extract_index_ids() {
   local prefix="$1"; shift
   strip_code_blocks "$@" \
-    | grep -hoE "^\| ${prefix}-([A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4} " \
-    | grep -oE "${prefix}-([A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4}" \
+    | grep -hoE "^\| $(idre "$prefix") " \
+    | grep -oE "$(idre "$prefix")" \
+    | drop_nonid \
     | sort -u
 }
 
@@ -178,7 +265,8 @@ extract_index_ids() {
 extract_all_ids() {
   local prefix="$1"; shift
   strip_code_blocks "$@" \
-    | grep -hoE "${prefix}-([A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4}" \
+    | grep -hoE "$(idre "$prefix")" \
+    | drop_nonid \
     | sort -u
 }
 
@@ -188,7 +276,57 @@ strip_code_blocks() {
 }
 
 # 6-1. 본문 REQ 와 INDEX.md REQ 집합 비교
-if [ -f docs/REQ.md ] && [ -f docs/INDEX.md ]; then
+if [ "$DECL" = 1 ]; then
+  # 선언된 구조 — 도메인 폴더에 INDEX.md 가 있으면 그 도메인은 자기 INDEX 와 맞춘다.
+  # 자기 INDEX 가 없는 도메인과 루트 docs/REQ.md 는 루트 docs/INDEX.md 와 맞춘다.
+  ALL_REQ_FILES=()
+  [ -f docs/REQ.md ] && ALL_REQ_FILES+=(docs/REQ.md)
+  while IFS= read -r f; do
+    [ -n "$f" ] && [ "$(basename "$f")" != "_template.md" ] && ALL_REQ_FILES+=("$f")
+  done < <(domain_find 'REQ*.md')
+  BODY_REQ=""
+  [ ${#ALL_REQ_FILES[@]} -gt 0 ] && BODY_REQ=$(extract_ids REQ "${ALL_REQ_FILES[@]}" 2>/dev/null)
+
+  ROOT_GROUP=()
+  [ -f docs/REQ.md ] && ROOT_GROUP+=(docs/REQ.md)
+  SYNC_N=0
+  for d in ${DOMAIN_DIRS[@]+"${DOMAIN_DIRS[@]}"}; do
+    DFILES=()
+    while IFS= read -r f; do
+      [ -n "$f" ] && [ "$(basename "$f")" != "_template.md" ] && DFILES+=("$f")
+    done < <(find "$d" -name 'REQ*.md' 2>/dev/null | sort | not_ref_only)
+    [ ${#DFILES[@]} -eq 0 ] && continue
+    if [ ! -f "$d/INDEX.md" ]; then ROOT_GROUP+=("${DFILES[@]}"); continue; fi
+    SYNC_N=$((SYNC_N+1))
+    D_BODY=$(extract_ids REQ "${DFILES[@]}" 2>/dev/null)
+    D_INDEX=$(extract_index_ids REQ "$d/INDEX.md" 2>/dev/null)
+    D_MI=$(comm -23 <(echo "$D_BODY") <(echo "$D_INDEX") | grep -v '^$' || true)
+    D_MB=$(comm -13 <(echo "$D_BODY") <(echo "$D_INDEX") | grep -v '^$' || true)
+    if [ -z "$D_MI" ] && [ -z "$D_MB" ]; then
+      ok "REQ 본문 ↔ $d/INDEX.md 동기화"
+    else
+      [ -n "$D_MI" ] && miss "$d/INDEX.md 에 누락된 REQ ID: $(echo $D_MI | tr '\n' ' ')"
+      [ -n "$D_MB" ] && miss "본문에 없는데 $d/INDEX.md 에만 있는 REQ ID: $(echo $D_MB | tr '\n' ' ')"
+    fi
+  done
+  if [ -f docs/INDEX.md ]; then
+    R_BODY=""
+    [ ${#ROOT_GROUP[@]} -gt 0 ] && R_BODY=$(extract_ids REQ "${ROOT_GROUP[@]}" 2>/dev/null)
+    R_INDEX=$(extract_index_ids REQ docs/INDEX.md 2>/dev/null)
+    R_MI=$(comm -23 <(echo "$R_BODY") <(echo "$R_INDEX") | grep -v '^$' || true)
+    # 루트 INDEX 가 도메인 요건을 함께 싣는 것은 허용한다 — 어느 본문에도 없는 ID 만 잡는다
+    R_MB=$(comm -13 <(echo "$BODY_REQ") <(echo "$R_INDEX") | grep -v '^$' || true)
+    if [ -z "$R_MI" ] && [ -z "$R_MB" ]; then
+      [ -n "$R_BODY$R_INDEX" ] && ok 'REQ 본문 ↔ docs/INDEX.md 동기화'
+    else
+      [ -n "$R_MI" ] && miss "docs/INDEX.md 에 누락된 REQ ID: $(echo $R_MI | tr '\n' ' ')"
+      [ -n "$R_MB" ] && miss "본문에 없는데 docs/INDEX.md 에만 있는 REQ ID: $(echo $R_MB | tr '\n' ' ')"
+    fi
+  elif [ ${#ROOT_GROUP[@]} -gt 0 ] && [ -n "$(extract_ids REQ "${ROOT_GROUP[@]}" 2>/dev/null)" ]; then
+    warn "INDEX.md 가 없는 요건 본문: ${ROOT_GROUP[*]} — 동기화 검사 스킵"
+  fi
+  [ "$SYNC_N" -eq 0 ] && [ ! -f docs/INDEX.md ] && warn 'REQ.md 또는 INDEX.md 누락 — 동기화 검사 스킵'
+elif [ -f docs/REQ.md ] && [ -f docs/INDEX.md ]; then
   # 본문 ID 는 ### 헤더에서만 추출 (표는 사람용 요약, 단일 진실은 헤더)
   REQ_BODY_FILES=(docs/REQ.md)
   while IFS= read -r f; do
@@ -219,8 +357,9 @@ check_duplicates() {
   local files=("$@")
   local dups
   dups=$(strip_code_blocks "${files[@]}" \
-    | grep -hoE "^### ${prefix}-([A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4}" \
+    | grep -hoE "^### $(idre "$prefix")" \
     | sed 's/^### //' \
+    | drop_nonid \
     | sort | uniq -d)
   if [ -n "$dups" ]; then
     miss "$prefix 중복 ID: $(echo $dups | tr '\n' ' ')"
@@ -229,6 +368,26 @@ check_duplicates() {
   fi
 }
 
+if [ "$DECL" = 1 ]; then
+  # 선언된 구조 — 루트 파일은 있을 때만 넣는다(도메인 문서로 보내는 이동 안내일 수 있다).
+  # 화면 파일명은 ID 순서를 따른다: SCR-001.md / STR-SCR-001.md
+  REQ_FILES=(${ALL_REQ_FILES[@]+"${ALL_REQ_FILES[@]}"})
+  POL_FILES=(); [ -f docs/POL.md ] && POL_FILES+=(docs/POL.md)
+  while IFS= read -r f; do [ -n "$f" ] && POL_FILES+=("$f"); done < <(domain_find 'POL*.md')
+  SCR_FILES=()
+  [ -d docs/screens ] && while IFS= read -r f; do SCR_FILES+=("$f"); done < <(find docs/screens \( -name 'SCR*.md' -o -name '*-SCR-*.md' \) 2>/dev/null | sort | not_ref_only)
+  while IFS= read -r f; do [ -n "$f" ] && SCR_FILES+=("$f"); done < <(domain_find 'SCR*.md' '*-SCR-*.md')
+  TC_FILES=(); [ -f docs/TC.md ] && TC_FILES+=(docs/TC.md)
+  while IFS= read -r f; do [ -n "$f" ] && TC_FILES+=("$f"); done < <(domain_find 'TC*.md')
+  for t in REQ POL SCR TC; do
+    eval "n=\${#${t}_FILES[@]}"
+    if [ "$n" -gt 0 ]; then eval "check_duplicates $t \"\${${t}_FILES[@]}\""; else warn "$t 파일 없음"; fi
+  done
+  # 아래 검사들이 빈 배열로 awk·grep 을 부르지 않게 한다
+  [ ${#REQ_FILES[@]} -eq 0 ] && REQ_FILES=(/dev/null)
+  [ ${#POL_FILES[@]} -eq 0 ] && POL_FILES=(/dev/null)
+  [ ${#TC_FILES[@]} -eq 0 ]  && TC_FILES=(/dev/null)
+else
 REQ_FILES=(docs/REQ.md)
 [ -d docs/domains ] && while IFS= read -r f; do
   [ -n "$f" ] && [ "$(basename "$f")" != "_template.md" ] && REQ_FILES+=("$f")
@@ -247,26 +406,37 @@ if [ ${#SCR_FILES[@]} -gt 0 ]; then check_duplicates SCR "${SCR_FILES[@]}"; else
 TC_FILES=(docs/TC.md)
 [ -d docs/domains ] && while IFS= read -r f; do TC_FILES+=("$f"); done < <(find docs/domains -name 'TC*.md' 2>/dev/null)
 check_duplicates TC "${TC_FILES[@]}"
+fi
 
 # 6-3. ID 포맷 (예외: 임시·잘못된 prefix 검출)
 # 허용되지 않는 패턴 예: REQ-TEMP-1, REQ-abc-001(소문자), REQ-01(자릿수 부족)
 # 코드블록은 예시 ID 가 들어 있을 수 있어 제외
+if [ "$LAYOUT_ORDER" = domain-first ]; then
+BAD_FMT=$(strip_code_blocks "${REQ_FILES[@]}" "${POL_FILES[@]}" ${SCR_FILES[@]+"${SCR_FILES[@]}"} "${TC_FILES[@]}" 2>/dev/null \
+  | grep -hoE '\b[A-Z][A-Z0-9]{0,7}-(REQ|POL|SCR|TC|FLOW)-[A-Za-z0-9_-]+' \
+  | grep -vE '^[A-Z][A-Z0-9]{0,7}-(REQ|POL|SCR|TC|FLOW)(-[A-Z][A-Z0-9]{1,5})?-[0-9]{3,4}$' \
+  | grep -vE -- '-[0-9]{3,4}(-[0-9]+)+$' \
+  | grep -vE -- '-###$' \
+  | sort -u || true)
+else
 BAD_FMT=$(strip_code_blocks "${REQ_FILES[@]}" "${POL_FILES[@]}" ${SCR_FILES[@]+"${SCR_FILES[@]}"} "${TC_FILES[@]}" 2>/dev/null \
   | grep -hoE '\b(REQ|POL|SCR|TC|FLOW)-[A-Za-z0-9_-]+' \
   | grep -vE '^(REQ|POL|SCR|TC|FLOW)-([A-Z][A-Z0-9]{1,5}-){0,2}[0-9]{3,4}$' \
   | grep -vE '^(REQ|POL|SCR|TC|FLOW)-###$' \
   | sort -u || true)
+fi
 if [ -n "$BAD_FMT" ]; then
-  warn "ID 포맷 규칙 위반 의심: $(echo $BAD_FMT | tr '\n' ' ') (REQ-### 또는 REQ-{DOMAIN}-####)"
+  warn "ID 포맷 규칙 위반 의심: $(echo $BAD_FMT | tr '\n' ' ') ($ID_FMT_HINT)"
 else
   ok 'ID 포맷 규칙 통과'
 fi
 
 # 6-4. 추적 끊김 (TC → REQ)
 # TC.md 의 '대상 REQ' 컬럼에 적힌 REQ ID 가 본문에 실제로 존재하는지
-if [ -f docs/TC.md ]; then
+if [ -f docs/TC.md ] || { [ "$DECL" = 1 ] && [ "${TC_FILES[0]}" != /dev/null ]; }; then
   TC_REFS=$(strip_code_blocks "${TC_FILES[@]}" \
-    | grep -hoE 'REQ-([A-Z][A-Z0-9]{0,5}-){0,2}[0-9]{3,4}' \
+    | grep -hoE "$(idre REQ)" \
+    | drop_nonid \
     | sort -u)
   BODY_REQ_SET=${BODY_REQ:-$(extract_ids REQ "${REQ_FILES[@]}" 2>/dev/null)}
   ORPHANS=$(comm -23 <(echo "$TC_REFS") <(echo "$BODY_REQ_SET") | grep -v '^$' | grep -v '^REQ-###$' || true)
@@ -305,18 +475,18 @@ section "6.5. 수용 기준 문형"
 
 REQ_BODIES=()
 [ -f docs/REQ.md ] && REQ_BODIES+=(docs/REQ.md)
-while IFS= read -r f; do REQ_BODIES+=("$f"); done < <(find docs/domains -name 'REQ.md' 2>/dev/null | sort)
+while IFS= read -r f; do [ -n "$f" ] && REQ_BODIES+=("$f"); done < <(domain_find 'REQ.md' | sort)
 
 if [ ${#REQ_BODIES[@]} -eq 0 ]; then
   warn "요건 본문 파일이 없다 — 검사 생략"
 else
   # 한 번만 훑는다. 세부는 DETAIL 행으로, 집계는 마지막 SUM 행으로 내보낸다.
-  AC_OUT=$(awk '
+  AC_OUT=$(awk -v hre="$REQ_HEAD_RE" '
     BEGIN { item=""; has=0; noac=""; bad=0; vague=0; incode=0
             split("빠르게 신속하게 자연스럽게 직관적으로 적절히 적당히 원활하게 안정적으로 쾌적하게 유연하게 최대한", V, " ") }
     /^```/ { incode = !incode; next }
     incode { next }
-    /^### REQ-/ { if (item != "" && has == 0) noac = noac " " item; item = $2; has = 0; next }
+    $0 ~ hre { if (item != "" && has == 0) noac = noac " " item; item = $2; has = 0; next }
     /^- *수용:/ {
       has = 1; line = $0
       if (index(line, "시스템은") == 0 || index(line, "야 한다") == 0 || index(line, ", ") == 0) {
@@ -428,11 +598,11 @@ fi
 # 6.9-3. 확정했는데 채울 자리가 남은 요건 — 이건 진행 상태가 아니라 모순이다.
 #        approved 는 "이대로 넘어간다"는 뜻인데 본문에 미정이 남아 있으면 그 확정이 거짓이 된다.
 if [ ${#REQ_BODIES[@]} -gt 0 ]; then
-  APPROVED_PEND=$(awk -v re="$PEND_RE" '
+  APPROVED_PEND=$(awk -v re="$PEND_RE" -v hre="$REQ_HEAD_RE" '
     function flush() { if (item != "" && st == "approved" && hit > 0) printf " %s(%d)", item, hit }
     /^```/ { incode = !incode; next }
     incode { next }
-    /^### REQ-/ { flush(); item = $2; st = ""; hit = 0; next }
+    $0 ~ hre { flush(); item = $2; st = ""; hit = 0; next }
     item == "" { next }
     /^- *status:/ { if ($0 ~ /status:[ ]*approved/) st = "approved"; next }
     { line = $0; gsub(/`[^`]*`/, "", line); if (line ~ re) hit++ }
@@ -452,8 +622,15 @@ fi
 #     · 너무 오래 열려 있지 않나 — 오래된 건 잊힌 게 아니라 **막혀 있는 것**이고, 그건 다른 처리가 필요하다.
 #   무엇을 미룰지는 판단이라 검사하지 않는다. 꺼낼 수 있는 형태인지만 본다.
 # ============================================================
-if [ -f docs/BACKLOG.md ]; then
-  section "6.10. 미뤄 둔 일 (BACKLOG)"
+BACKLOG_FILES=()
+[ -f docs/BACKLOG.md ] && BACKLOG_FILES+=(docs/BACKLOG.md)
+if [ "$DECL" = 1 ]; then
+  for d in ${DOMAIN_DIRS[@]+"${DOMAIN_DIRS[@]}"}; do [ -f "$d/BACKLOG.md" ] && BACKLOG_FILES+=("$d/BACKLOG.md"); done
+fi
+[ ${#BACKLOG_FILES[@]} -gt 0 ] && section "6.10. 미뤄 둔 일 (BACKLOG)"
+for BL_FILE in ${BACKLOG_FILES[@]+"${BACKLOG_FILES[@]}"}; do
+  # 도메인별 BACKLOG 가 있으면 어느 파일 얘기인지 앞에 붙인다. 루트 하나뿐이면 종전 출력 그대로.
+  BL_TAG=""; [ "$BL_FILE" != docs/BACKLOG.md ] && BL_TAG="[${BL_FILE#docs/}] "
   BL_OUT=$(awk -v today="$(date +%Y-%m-%d)" '
     function days(s,   y,m,d,a) { split(s, a, "-"); y=a[1]+0; m=a[2]+0; d=a[3]+0
                                   if (m < 3) { y--; m += 12 }
@@ -474,7 +651,7 @@ if [ -f docs/BACKLOG.md ]; then
       if (reg ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ && T - days(reg) > 90) stale = stale " " id
     }
     END { printf "%d|%s|%s|%s|%s\n", open, nosig, badsig, noreason, stale }
-  ' docs/BACKLOG.md)
+  ' "$BL_FILE")
 
   BL_OPEN=$(printf '%s' "$BL_OUT" | cut -d'|' -f1)
   BL_NOSIG=$(printf '%s' "$BL_OUT" | cut -d'|' -f2)
@@ -483,23 +660,23 @@ if [ -f docs/BACKLOG.md ]; then
   BL_STALE=$(printf '%s' "$BL_OUT" | cut -d'|' -f5)
 
   if [ "${BL_OPEN:-0}" -eq 0 ]; then
-    ok "미뤄 둔 일 없음"
+    ok "${BL_TAG}미뤄 둔 일 없음"
   else
-    ok "미뤄 둔 일 ${BL_OPEN}건 (열린 항목)"
+    ok "${BL_TAG}미뤄 둔 일 ${BL_OPEN}건 (열린 항목)"
   fi
   if [ -n "${BL_NOSIG// /}" ]; then
-    miss "꺼낼 신호가 없는 항목:$BL_NOSIG — 신호 없는 줄은 영원히 안 꺼내진다(BACKLOG.md '신호' 표)"
+    miss "${BL_TAG}꺼낼 신호가 없는 항목:$BL_NOSIG — 신호 없는 줄은 영원히 안 꺼내진다(BACKLOG.md '신호' 표)"
   fi
   if [ -n "${BL_BADSIG// /}" ]; then
-    miss "신호 어휘 밖:$BL_BADSIG — 게이트:G1|G2|G3 · 검토 · 버전:{키} · 수신:{무엇} · 조건:{서술} 중 하나"
+    miss "${BL_TAG}신호 어휘 밖:$BL_BADSIG — 게이트:G1|G2|G3 · 검토 · 버전:{키} · 수신:{무엇} · 조건:{서술} 중 하나"
   fi
   if [ -n "${BL_NOWHY// /}" ]; then
-    miss "'왜 지금 안 하나'가 빈 항목:$BL_NOWHY — 이유 없는 항목은 다음 사람이 판단할 수 없다"
+    miss "${BL_TAG}'왜 지금 안 하나'가 빈 항목:$BL_NOWHY — 이유 없는 항목은 다음 사람이 판단할 수 없다"
   fi
   if [ -n "${BL_STALE// /}" ]; then
-    warn "90일 넘게 열린 항목:$BL_STALE — 잊힌 게 아니라 막혀 있는 것이다. 꺼내거나, 안 하기로 하고 닫는다"
+    warn "${BL_TAG}90일 넘게 열린 항목:$BL_STALE — 잊힌 게 아니라 막혀 있는 것이다. 꺼내거나, 안 하기로 하고 닫는다"
   fi
-fi
+done
 
 section "7. 프로젝트별 1초 검증"
 # 본 프로젝트의 빌드·테스트 명령을 여기에 추가한다. 예시:
@@ -569,11 +746,31 @@ fi
 #    warn 으로만 알린다 — 기존 프로젝트가 한 번에 red 가 되지 않게(전환은 점진적으로).
 # ============================================================
 echo "일정 누출 (SCHEDULE 단일 진실 가드)"
-if [ ! -f docs/SCHEDULE.md ]; then
+# 선언된 구조에서는 도메인마다 SCHEDULE.md 를 둘 수 있다 — 그 도메인의 일자 단일 진실이다.
+SCHED_ALT=""
+[ "$DECL" = 1 ] && [ ! -f docs/SCHEDULE.md ] && SCHED_ALT=$(in_domain docs/SCHEDULE.md || true)
+if [ -n "$SCHED_ALT" ]; then
+  ok "도메인 SCHEDULE.md 존재 (도메인별 일자 단일 진실 — $SCHED_ALT 등)"
+elif [ ! -f docs/SCHEDULE.md ]; then
   warn "docs/SCHEDULE.md 없음 — 일정의 단일 진실 미설정(templates.md ② SCHEDULE)"
 else
   ok "docs/SCHEDULE.md 존재 (일자 단일 진실)"
 fi
+# 도메인 폴더 안의 같은 성격 문서와 참조 전용 경로는 루트의 것과 똑같이 제외한다
+leak_exempt() {  # $1 = 파일 경로
+  [ "$DECL" = 1 ] || return 1
+  local d r
+  for d in ${DOMAIN_DIRS[@]+"${DOMAIN_DIRS[@]}"}; do
+    case "$1" in
+      "$d"/SCHEDULE.md|"$d"/DECISIONS.md|"$d"/RELEASE.md|"$d"/PRIVACY.md|"$d"/REVIEW.md|"$d"/UX-REVIEW.md) return 0 ;;
+      "$d"/meetings/*|"$d"/_archive/*) return 0 ;;
+    esac
+  done
+  for r in ${REF_ONLY[@]+"${REF_ONLY[@]}"}; do
+    case "$1" in "$r"/*) return 0 ;; esac
+  done
+  return 1
+}
 # 검사 제외: SCHEDULE 자신 · 기록물 성격 문서 · 회의록 원본
 LEAK_TOTAL=0; LEAK_FILES=""
 while IFS= read -r df; do
@@ -581,6 +778,7 @@ while IFS= read -r df; do
     docs/SCHEDULE.md|docs/DECISIONS.md|docs/RELEASE.md|docs/PRIVACY.md|docs/REVIEW.md|docs/UX-REVIEW.md) continue ;;
     docs/meetings/*|docs/_archive/*) continue ;;
   esac
+  leak_exempt "$df" && continue
   n=$(grep -cE '(오픈|출시|런칭|개소식|정식 ?오픈|그랜드 ?오픈)[^|]{0,30}20[0-9]{2}[-.][0-9]{1,2}|20[0-9]{2}[-.][0-9]{1,2}[^|]{0,20}(오픈|출시|런칭|개소식)' "$df" 2>/dev/null || true)
   n=${n:-0}
   if [ "$n" -gt 0 ]; then
@@ -609,32 +807,78 @@ echo ""
 # ============================================================
 
 # 참조 ID 가 원본 문서에 실재하는지 — 도메인 분할(docs/domains/) 포함
+# 결정 로그 — 선언된 구조에서는 도메인 폴더의 DECISIONS.md 도 함께 본다
+DEC_FILES=(docs/DECISIONS.md)
+if [ "$DECL" = 1 ]; then
+  DEC_FILES=(); [ -f docs/DECISIONS.md ] && DEC_FILES+=(docs/DECISIONS.md)
+  for d in ${DOMAIN_DIRS[@]+"${DOMAIN_DIRS[@]}"}; do [ -f "$d/DECISIONS.md" ] && DEC_FILES+=("$d/DECISIONS.md"); done
+  [ ${#DEC_FILES[@]} -eq 0 ] && DEC_FILES=(/dev/null)
+fi
+# 원본 ID 집합은 한 번만 뽑는다. 참조마다 다시 뽑으면 느리고, 무엇보다 `… | grep -q` 는
+# 찾자마자 끝나면서 앞 명령을 끊어(SIGPIPE) pipefail 아래에서 "없음"으로 오판한다 —
+# 결정 로그에 있는 DEC 가 끊긴 참조로 잡히던 원인이다. 여기서는 입력을 끝까지 읽는다.
+FEAT_SRC_REQ=$(extract_ids REQ "${REQ_FILES[@]}" 2>/dev/null || true)
+FEAT_SRC_POL=$(extract_ids POL "${POL_FILES[@]}" 2>/dev/null || true)
+FEAT_SRC_TC=$(extract_ids TC "${TC_FILES[@]}" 2>/dev/null || true)
+FEAT_SRC_DEC=$(strip_code_blocks "${DEC_FILES[@]}" || true)
 feat_ref_exists() {
-  local rid="$1" f
-  case "$rid" in
-    SCR-*)
+  local rid="$1" f d
+  case "$(id_type "$rid")" in
+    SCR)
       # 화면은 '파일 = ID' 규칙 — 언급이 아니라 파일 실재로 판정한다
       [ -f "docs/screens/$rid.md" ] && return 0
+      if [ "$DECL" = 1 ]; then
+        for d in ${DOMAIN_DIRS[@]+"${DOMAIN_DIRS[@]}"}; do
+          [ -f "$d/$rid.md" ] && return 0
+          [ -f "$d/screens/$rid.md" ] && return 0
+        done
+        return 1
+      fi
       for f in docs/domains/*/"$rid".md docs/domains/*/screens/"$rid".md; do
         [ -f "$f" ] && return 0
       done
       return 1 ;;
-    REQ-*) extract_ids REQ "${REQ_FILES[@]}" | grep -qxF -- "$rid" ;;
-    POL-*) extract_ids POL "${POL_FILES[@]}" | grep -qxF -- "$rid" ;;
-    TC-*)  extract_ids TC  "${TC_FILES[@]}"  | grep -qxF -- "$rid" ;;
-    DEC-*) strip_code_blocks docs/DECISIONS.md | grep -qF -- "$rid" ;;
-    *)     return 0 ;;
+    REQ) grep -xF -- "$rid" <<< "$FEAT_SRC_REQ" > /dev/null ;;
+    POL) grep -xF -- "$rid" <<< "$FEAT_SRC_POL" > /dev/null ;;
+    TC)  grep -xF -- "$rid" <<< "$FEAT_SRC_TC"  > /dev/null ;;
+    DEC) grep -F -- "$rid" <<< "$FEAT_SRC_DEC" > /dev/null ;;
+    *)   return 0 ;;
   esac
 }
+# 기능 목록의 참조·행 문법 — ID 순서를 따른다
+if [ "$LAYOUT_ORDER" = domain-first ]; then
+  FEAT_REF_RE='\b[A-Z][A-Z0-9]{0,7}-(REQ|POL|SCR|DEC|TC)-([A-Z][A-Z0-9]*-)?[0-9]+(-[0-9]+)?'
+  FEAT_ROW_RE='^\|[[:space:]]*[A-Z][A-Z0-9]*-FEAT-[A-Za-z0-9-]+[[:space:]]*\|'
+  FEAT_REQ_RE='[A-Z][A-Z0-9]*-REQ-([A-Z][A-Z0-9]*-)?[0-9#]+'
+else
+  FEAT_REF_RE='\b(REQ|POL|SCR|DEC|TC)-[A-Z]*-?[0-9]+'
+  FEAT_ROW_RE='^\|[[:space:]]*FEAT-[A-Za-z0-9-]+[[:space:]]*\|'
+  FEAT_REQ_RE='REQ-[A-Z]*-?[0-9#]+'
+fi
 echo "FEAT 참조 정합 (파생물 가드)"
 shopt -s nullglob
 FEAT_FILES=(docs/FEAT*.md)
+FEAT_DOMAIN_N=0
+if [ "$DECL" = 1 ]; then
+  FEAT_ROOT_N=${#FEAT_FILES[@]}
+  for d in ${DOMAIN_DIRS[@]+"${DOMAIN_DIRS[@]}"}; do FEAT_FILES+=("$d"/FEAT*.md); done
+  FEAT_DOMAIN_N=$(( ${#FEAT_FILES[@]} - FEAT_ROOT_N ))
+fi
 shopt -u nullglob
 if [ ${#FEAT_FILES[@]} -eq 0 ]; then
   warn "FEAT 문서 없음 — 개발 착수 전 기능 목록 미작성(작성 시 templates.md ③⁺ 규칙 준수)"
 else
   for ff in "${FEAT_FILES[@]}"; do
     flabel="[$(basename "$ff" .md)]"
+    # 도메인 폴더의 기능 목록은 어느 도메인 것인지 보이게 한다 — [STR/FEAT]
+    [ "$(dirname "$ff")" != docs ] && flabel="[${ff#docs/}]" && flabel="${flabel%.md]}]"
+    # 선언된 구조에서 루트 FEAT 는 도메인 문서로 보내는 이동 안내일 수 있다 —
+    # 기능 행도 파생 선언도 없고 도메인 기능 목록이 따로 있으면 검사 대상이 아니다.
+    if [ "$DECL" = 1 ] && [ "$(dirname "$ff")" = docs ] && [ "$FEAT_DOMAIN_N" -gt 0 ] \
+       && ! grep -q '파생물이다' "$ff" && ! strip_code_blocks "$ff" | grep -E "$FEAT_ROW_RE" > /dev/null; then
+      ok "$flabel 기능 행 없음 — 도메인 기능 목록으로 보내는 이동 안내로 본다"
+      continue
+    fi
 
     # 1) 파생 선언 헤더 — 이게 없으면 FEAT 가 '네 번째 진실'로 오독된다
     if grep -q '파생물이다' "$ff"; then
@@ -649,16 +893,16 @@ else
       [ -z "$rid" ] && continue
       CHECKED=$((CHECKED+1))
       if ! feat_ref_exists "$rid"; then
-        case "$rid" in
-          REQ-*) miss "$flabel 끊긴 참조 $rid — REQ.md·INDEX.md·domains/ 에 없음" ;;
-          POL-*) miss "$flabel 끊긴 참조 $rid — POL.md·domains/ 에 없음" ;;
-          SCR-*) miss "$flabel 끊긴 참조 $rid — docs/screens/$rid.md·domains/ 에 없음 (미정이면 (미정) 으로 적는다)" ;;
-          DEC-*) miss "$flabel 끊긴 참조 $rid — DECISIONS.md 에 없음(의사결정 로그 팩 필요)" ;;
-          TC-*)  miss "$flabel 끊긴 참조 $rid — TC.md·domains/ 에 없음" ;;
+        case "$(id_type "$rid")" in
+          REQ) miss "$flabel 끊긴 참조 $rid — REQ.md·INDEX.md·domains/ 에 없음" ;;
+          POL) miss "$flabel 끊긴 참조 $rid — POL.md·domains/ 에 없음" ;;
+          SCR) miss "$flabel 끊긴 참조 $rid — docs/screens/$rid.md·domains/ 에 없음 (미정이면 (미정) 으로 적는다)" ;;
+          DEC) miss "$flabel 끊긴 참조 $rid — DECISIONS.md 에 없음(의사결정 로그 팩 필요)" ;;
+          TC)  miss "$flabel 끊긴 참조 $rid — TC.md·domains/ 에 없음" ;;
         esac
         BROKEN=$((BROKEN+1))
       fi
-    done <<< "$(strip_code_blocks "$ff" | grep -oE '\b(REQ|POL|SCR|DEC|TC)-[A-Z]*-?[0-9]+' | sort -u)"
+    done <<< "$(strip_code_blocks "$ff" | grep -oE "$FEAT_REF_RE" | drop_nonid | sort -u)"
 
     if [ "$CHECKED" -eq 0 ]; then
       warn "$flabel 참조 ID 0개 — 아직 양식 상태이거나, 파생물이 원본을 가리키지 않는다(근거 ID 표기 필요·templates.md ③⁺-3)"
@@ -668,9 +912,9 @@ else
 
     # 3) 근거 없는 기능 행 — 요건 누락 신호 (templates.md ③⁺-3)
     #    기능 행 = '| FEAT-…' 로 시작하는 표 행. 근거 칸에 REQ 가 없으면 지어낸 기능이거나 REQ 미작성.
-    FEAT_ROWS=$(strip_code_blocks "$ff" | grep -E '^\|[[:space:]]*FEAT-[A-Za-z0-9-]+[[:space:]]*\|' || true)
+    FEAT_ROWS=$(strip_code_blocks "$ff" | grep -E "$FEAT_ROW_RE" || true)
     NOREQ=$(printf '%s\n' "$FEAT_ROWS" | grep -c . || true)
-    WITHREQ=$(printf '%s\n' "$FEAT_ROWS" | grep -cE 'REQ-[A-Z]*-?[0-9#]+' || true)
+    WITHREQ=$(printf '%s\n' "$FEAT_ROWS" | grep -cE "$FEAT_REQ_RE" || true)
     ROWS=${NOREQ:-0}; HAVE=${WITHREQ:-0}
     if [ "$ROWS" -eq 0 ]; then
       warn "$flabel 기능 행 0개 — 아직 기능 목록 미작성(요건 분석 후 templates.md ③⁺ 절차로 파생)"

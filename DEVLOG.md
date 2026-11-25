@@ -98,3 +98,27 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 
 ## 2026-11-02 · 1.3.1 변경 이력 및 소스 커밋
 기준서 작업본·동결 규칙, GNB/메뉴 정렬·검색·표시 검증을 릴리스 문서로 정리. 전체 62 tests PASS. 전달 패키지 162개 파일과 설치본 일치 확인. 1.3.1 변경만 커밋·푸시하며 별도 기존 문서 작업과 전달 패키지는 보존.
+
+## 2026-11-25 · 도메인 우선 구조를 킷 표준의 두 번째 형식으로 (Studio 요청 4번)
+
+### 한 일
+- `.planning/kit.json` 의 `layout` 선언(Studio 와 같은 계약 v1)을 읽는 `core/scripts/kit_layout.py` 신설. 기준서 스킬에는 같은 내용의 사본을 두고 테스트로 동일성을 본다.
+- `kit-install` 이 kit.json 을 다시 쓸 때 관리하지 않는 키(`layout` 등)를 보존한다. 종전에는 알려진 키만 남겨 손으로 적은 선언이 업그레이드 한 번에 사라졌다. `doctor` 가 선언 판독 결과·계약 오류를 보여 준다.
+- `check-docs.sh` · `build-index.sh` · `build_baseline.py` 가 선언을 읽는다 — 도메인 폴더(`docs/{DOMAIN}`)별 INDEX 동기화, 도메인 우선 ID(`STR-REQ-001`), 도메인별 BACKLOG·SCHEDULE·DECISIONS·FEAT, `referenceOnly` 제외. 선언이 없으면 종전 경로 그대로.
+- `indexing.md` §1.5 두 번째 형식 신설.
+- 덤으로 잡은 결함 2건: ① check-docs FEAT 가드의 `… | grep -q` 가 pipefail 아래 SIGPIPE 로 실패해, 결정 로그에 있는 DEC 를 끊긴 참조로 잡고 있었다(Glocal 사본 68건 오판, 실행마다 67~68건으로 흔들림). ② 기준서가 제목에 id 를 달지 않아 문서 안 `#앵커` 링크가 있으면 검증에서 실패했다 — 문서 id 로 범위를 둔 제목 id 를 단다.
+
+### 결정
+- kit.json 은 관리 키 외에는 **내용 검사 없이** 보존한다. 계약 검사는 읽는 쪽(kit_layout.py · Studio)이 한다 — 쓰는 쪽이 모르는 키를 지우면 다음 계약 확장 때 같은 사고가 난다.
+- 도메인 우선 INDEX 에 기능/비기능 절이 없으면 `| ID |` 첫 표를 교체한다(01_AML 의 도메인 INDEX 모양). 링크 칸은 킷 형식(앵커 포함)으로 통일 — 01_AML 이 킷 build-index 로 돌아오면 링크 칸과 빈 라벨 표기(`—`→`-`)만 바뀐다.
+- 기준서 수치는 종전처럼 "언급된 고유 ID" 로 센다. 도메인 우선 화면·흐름은 파일명이 그 문법의 ID 인 것만 센다(루트의 옛 `SCR-001.md` 이동 안내 제외).
+
+### 검증
+- 신규 `tests/test_kit_layout.py` 12건 포함 전체 테스트 통과.
+- 회귀(선언 없음, 사본): GlocalAICenter·Studio project_sample·01_AML 의 check-docs·build-index 출력이 종전과 같다. 차이는 Glocal 의 위 ① 오판 68건이 사라진 것뿐(155→87). 기준서 수치도 Glocal 에서 종전과 같다.
+- 01_AML 사본에 선언을 넣고: 도메인 INDEX 5개 동기화 ✓, 요건 STR 27·KYC 20·RBA 15·ICS 7·SYS 7(Studio 실측과 일치), 기준서 요건 76·화면 19·흐름 6·기능 81. 업그레이드 모의 시 선언 보존, 프로젝트가 고친 두 스크립트는 `.kit-new` 로 보류.
+- 01_AML 실제 지적(사본에서 나옴, 프로젝트 쪽 판단): `KYC/FEAT.md` 파생 선언 헤더 없음, `KYC-REQ-073·074` 참조(통합 전 ID로 보임).
+
+### 다음 할 일
+- 버전 올림·패키징·배포는 하지 않았다(1.4.0 후보).
+- 배포 후 01_AML: kit.json 에 `layout` 선언 → `kit-install core` → `.kit-new` 로 스크립트 되돌림 → `build-index.sh --write` 로 링크 칸 갱신. 원본 작업이라 사용자 확인 후.
