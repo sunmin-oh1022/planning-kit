@@ -71,7 +71,7 @@ def _read_manifest(dst: Path) -> dict:
 
 
 def _write_kit_manifest(dst: Path, add_pack: str = None, track: str = None,
-                        code_layer: bool = None, baselines: dict = None):
+                        code_layer: bool = None, baselines: dict = None, retire=()):
     """<project>/.planning/kit.json 을 생성/갱신한다.
     - 각 명령이 **자기 작업을 성공적으로 끝낸 뒤에만** 호출한다(부분 성공도 사실대로 남는다).
     - packs 는 누적. core 는 넣지 않는다(선택 팩 목록만 — Studio 가 필요하면 보완).
@@ -113,6 +113,8 @@ def _write_kit_manifest(dst: Path, add_pack: str = None, track: str = None,
         data["codeLayer"] = code_layer
     if baselines:
         data["baselines"].update(baselines)
+    for rel in retire:   # 킷이 더 이상 배포하지 않는 파일 — 기준선이 남으면 doctor 가 '사라진 킷 파일'로 오판한다
+        data["baselines"].pop(rel, None)
     if add_pack and add_pack not in data["packs"]:
         data["packs"].append(add_pack)
     data["packs"].sort()
@@ -337,6 +339,16 @@ class Placer:
             print("       → 고친 적이 있다면 그 파일만 따로 확인하고, 나머지에 --adopt 를 쓴다.")
 
 
+# 킷이 더 이상 깔지 않는 루트 문서 — 1.4.0 에 뺐다.
+# 실제 킷 프로젝트 6곳을 대조해 보니 CHECKLIST 는 한 곳도 체크하지 않았고(내용도 코드 프로젝트 기준),
+# SHARE 는 docs/RELEASE.md·HISTORY.md 와 역할이 겹쳐 사실상 한 곳에서만 쓰였다.
+# 기존 프로젝트의 파일은 사용자 것이므로 지우지 않는다. 업그레이드 때 "지워도 된다"고만 알린다.
+RETIRED_FILES = {
+    "CHECKLIST.md": "Phase 0 환경 셋업은 rules/methodology/README.md 에 요약돼 있다",
+    "SHARE.md": "외부 공지는 docs/RELEASE.md, 버전 변경은 HISTORY.md 에 적는다",
+}
+
+
 # 예시 파일 — 빈 프로젝트에는 본보기로 필요하지만, 이미 실물이 있는 프로젝트에는 잡음이다.
 # (화면 13개가 있는 프로젝트에 SCR-001 예시가 끼면 추적 검사에 끊긴 참조로 잡힌다)
 EXAMPLE_FILES = {"docs/screens/SCR-001.md", "docs/flows/FLOW-001.md"}
@@ -549,8 +561,13 @@ def cmd_core(args):
         more = f" 외 {stats['kept'] - len(kept_samples)}개" if stats["kept"] > len(kept_samples) else ""
         print(f"  보존(덮어쓰지 않음): {shown}{more}")
         print("  → 기존 내용을 지키느라 킷 양식 변경은 반영되지 않았다. 차이는 `kit-install doctor` 로 확인한다.")
+    leftovers = [rel for rel in RETIRED_FILES if (dst / rel).is_file()]
+    if leftovers:
+        print(f"  킷이 더 이상 쓰지 않는 문서 {len(leftovers)}개 — 지우지 않았다(내용이 있으면 옮긴 뒤 지워도 된다):")
+        for rel in leftovers:
+            print(f"       · {rel}  — {RETIRED_FILES[rel]}")
     _write_kit_manifest(dst, track=track, code_layer=with_code,
-                        baselines=placer.baselines)   # core 설치 성공 후에만 기록
+                        baselines=placer.baselines, retire=RETIRED_FILES)   # core 설치 성공 후에만 기록
     print("✅ core 설치 완료")
     return 0
 

@@ -49,8 +49,7 @@ my-new-project/
 ├── CLAUDE.md (선택: AGENTS.md 로도 연결)  ← AI 가 매 세션 가장 먼저 읽는 진입점
 ├── SETUP.md                          ← ★ 실전 시작 가이드 (placeholder 치환·화면설계서 라이프사이클)
 ├── ROADMAP.md                        ← 기획 진척 로드맵 (도메인×Phase 매트릭스·마일스톤)
-├── CHECKLIST.md                      ← 환경 셋업 체크리스트
-├── DEVLOG.md · HISTORY.md · SHARE.md ← 결정·버전·기능 기록
+├── DEVLOG.md · HISTORY.md            ← 일자별 작업·버전 기록
 ├── .claude/skills/                   ← 반복 프로세스 스킬 (트리거 시 자동 제안)
 │   ├── release-cut/                              (배포 후 다음 버전 라인 개시 · 절차 B)
 │   ├── designspec-version-update/                (docs 동기화 후 화면설계서 버전업 · 절차 A)

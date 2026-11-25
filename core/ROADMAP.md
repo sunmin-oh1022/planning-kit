@@ -69,7 +69,7 @@
 
 | Phase | 산출물 | 이 도메인에서 완료된 항목 | 마감 셀프 검토 |
 | --- | --- | --- | --- |
-| 0 — 환경 셋업 | `CHECKLIST.md` 의 환경 셋업 항목 | *(프로젝트당 1회)* | *(N/A)* |
+| 0 — 환경 셋업 | `rules/methodology/README.md` Phase 0 | *(프로젝트당 1회)* | *(N/A)* |
 | 1 — 기획 문서 작성 | PRD 범위 → glossary → POL → REQ → SCR → FLOW → TC | *(여기 채움)* | `rules/methodology/README.md` Phase 2 프롬프트 실행 |
 | 2 — 셀프 검토 | AI 검토 결과 + 마감 체크 통과 | *(검토일·결과)* | 모든 지적 처리 |
 | 3 — 핸드오프 | 한 줄 작업 지시 | *(핸드오프 일자·문장)* | *(N/A)* |

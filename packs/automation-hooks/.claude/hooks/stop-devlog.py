@@ -70,7 +70,7 @@ def main():
         f"\U0001f4dd DEVLOG 미갱신: 이번 세션에서 문서를 편집했는데 DEVLOG.md 에 오늘({today}) 항목이 없음.\n"
         f"끝내기 전에 `## {today}` 헤딩을 추가하고 그 아래 한 줄로 "
         f"'무엇을 했는지 / 왜 그렇게 결정했는지 / 다음 할 일'을 남겨줘.\n"
-        f"(역할 구분: 버전 확정 변경은 HISTORY.md, 외부 공유는 SHARE.md — DEVLOG.md 상단 참고)\n"
+        f"(역할 구분: 버전 확정 변경은 HISTORY.md, 출시·외부 공지는 docs/RELEASE.md — DEVLOG.md 상단 참고)\n"
     )
     sys.exit(2)
 

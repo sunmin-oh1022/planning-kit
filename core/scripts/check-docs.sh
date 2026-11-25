@@ -99,8 +99,9 @@ in_domain() {  # $1 = docs/... 경로. 찾으면 첫 위치를 출력
 # 어느 트랙에서나 있어야 하는 것 — 킷의 뼈대
 PATHS=(
   CLAUDE.md ROADMAP.md SETUP.md
-  CHECKLIST.md README.md
-  # DEVLOG.md·SHARE.md 는 개인 기록 — gitignore 로 로컬 전용이라 골격 필수에서 제외.
+  README.md
+  # DEVLOG.md 는 개인 기록 — gitignore 로 로컬 전용이라 골격 필수에서 제외.
+  # CHECKLIST.md·SHARE.md 는 1.4.0 에 킷에서 뺐다(kit-install RETIRED_FILES) — 있어도 없어도 검사하지 않는다.
   # HISTORY.md 는 v0.6.0 부터 커밋 대상(버전 이력은 개발·신규 합류자도 알아야 하는 사실) → 골격 필수.
   HISTORY.md
   docs/SCHEDULE.md

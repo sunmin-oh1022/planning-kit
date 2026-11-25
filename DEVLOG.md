@@ -122,3 +122,10 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 ### 다음 할 일
 - 버전 올림·패키징·배포는 하지 않았다(1.4.0 후보).
 - 배포 후 01_AML: kit.json 에 `layout` 선언 → `kit-install core` → `.kit-new` 로 스크립트 되돌림 → `build-index.sh --write` 로 링크 칸 갱신. 원본 작업이라 사용자 확인 후.
+
+### 2026-11-25 · 루트 기본 문서 정리 — CHECKLIST·SHARE 제거
+- 근거: 실제 킷 프로젝트 6곳 대조. CHECKLIST 는 6곳 모두 체크 0개(내용도 Core/App 분리 등 코드 프로젝트 기준). SHARE 는 Glocal 만 초기(2026-06)에 쓰고 멈췄고, 나머지는 빈 양식·한 줄 복사본. HISTORY(01_AML·Glocal 실사용)·DEVLOG 는 유지.
+- 신규 세팅에 두 파일을 깔지 않는다. Phase 0 은 `rules/methodology/README.md` 요약으로, 외부 공지는 `docs/RELEASE.md` 로 옮겼다. check-docs 필수 골격·gitignore·역할 지도·안내 문구·DEVLOG 훅·build-plugin 검증에서 함께 뺐다.
+- 기존 프로젝트 파일은 지우지 않는다. `kit-install core` 가 "더 이상 쓰지 않는 문서"로 알리고, 기준선 기록에서 빼서 사용자가 지워도 doctor 가 '사라진 킷 파일'로 오판하지 않게 했다(`RETIRED_FILES`).
+- 검증: 신규 설치 ALL GREEN, 01_AML 사본 업그레이드 시 두 파일 보존+안내+기준선 제거, Glocal 사본 check-docs 차이는 `✓ CHECKLIST.md` 한 줄, verify-upgrade(1.3.1 → 현재) PASS, 전체 테스트 통과.
+- 남은 후보(이번엔 안 함): GUIDE·SETUP 은 프로젝트마다 복사되는 킷 사용설명서이고, README 는 킷 소개가 프로젝트 README 로 그대로 남는 곳이 있다.

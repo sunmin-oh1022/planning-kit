@@ -1,7 +1,7 @@
 # RELEASE — (TODO 제품 이름) v(TODO 버전)
 
 > 출시 운영용 사람-읽기 노트. 기능·정책은 `docs/` 의 단일 진실 참조 (ID 만 적고 중복 금지). **일자는 `docs/SCHEDULE.md`**.
-> 변경 이력 자체는 `HISTORY.md`, 외부 기능 공지는 `SHARE.md`. (역할 지도: `rules/methodology/README.md`)
+> 변경 이력 자체는 `HISTORY.md`. 외부에 알릴 기능 변경도 이 문서의 릴리스 노트에 적는다. (역할 지도: `rules/methodology/README.md`)
 
 ## 한 줄
 (TODO 제품 한 줄 요약 — PRD 와 일치)

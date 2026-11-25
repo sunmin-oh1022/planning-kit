@@ -20,7 +20,7 @@ servicekit·releasekit·designspec-kit이 각자 자라며 발생한 3가지 문
 planning-kit/
 ├── core/                        ← 모든 프로젝트 공통 (기획 방법론·문서 템플릿·기본 규칙)
 │   ├── CLAUDE.md                (진입점 — 팩 슬롯 포함)
-│   ├── README.md · SETUP.md · CHECKLIST.md · DEVLOG.md · HISTORY.md · SHARE.md · ROADMAP.md
+│   ├── README.md · SETUP.md · GUIDE.md · DEVLOG.md · HISTORY.md · ROADMAP.md
 │   ├── rules/                   (behavior · boundaries · architecture · commands · domain · ui · ux)
 │   │   ├── methodology/         (README · templates · indexing — 5대 원리·6 Phase)
 │   │   └── ux/                  (common · flows 템플릿)

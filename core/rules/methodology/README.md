@@ -46,15 +46,14 @@
 
 규모가 작으면 ①③④만으로도 충분. 정책·예외가 많을수록 ②의 비중↑. REQ 가 200개를 넘기 시작하면 [indexing.md](./indexing.md) 가 ③의 핵심이 됨.
 
-## 기록 파일 역할 지도 (DEVLOG · HISTORY · SHARE · RELEASE · 설계서 revision)
+## 기록 파일 역할 지도 (DEVLOG · HISTORY · RELEASE · 설계서 revision)
 > "이 변경을 어디에 적나"의 단일 진실. 독자(내부/외부) × 단위(일/버전/기능/릴리스)로 나뉜다.
 
 | 파일 | 독자 | 단위 | 무엇을 | 여기 **안** 적는 것 → 어디로 |
 | --- | --- | --- | --- | --- |
 | `DEVLOG.md` | 내부(팀·AI) | 일자/작업 | 한 일·버그·왜 결정했나 | 버전 확정 변경 → `HISTORY` |
 | `HISTORY.md` | 내부·다음세션 AI | 버전 | 프로젝트 차원 변경(도메인 횡단) | 산출물 화면 개정 → 설계서 revision · 외부 공지 → `SHARE` |
-| `SHARE.md` | 외부(사용자·동료) | 기능 | 공유할 기능 변경·의도(비기술 언어) | 빌드·출시 운영 → `RELEASE` |
-| `docs/RELEASE.md` | 외부·출시 운영 | 릴리스 | 출시 범위·빌드 메타·출시 체크리스트(ID 참조) | 변경 이력 자체 → `HISTORY` |
+| `docs/RELEASE.md` | 외부·출시 운영 | 릴리스 | 출시 범위·빌드 메타·출시 체크리스트(ID 참조)·외부에 알릴 기능 변경(비기술 언어) | 변경 이력 자체 → `HISTORY` |
 | 설계서 revision 페이지 | 외부·이해관계자 | 설계서 산출물 | 그 설계서의 화면 개정 이력 | 프로젝트 차원 변경 → `HISTORY` |
 
 ## 폴더 구조 (rules / docs 분리 — 메타 규칙 vs 산출물)
@@ -87,10 +86,10 @@ project/
 
 도구별 진입점: Claude → `CLAUDE.md`, Codex → `AGENTS.md`. 한 벌만 관리하려면 `ln -s CLAUDE.md AGENTS.md`.
 
-## Phase 0 — 환경 셋업 체크리스트 (프로젝트당 1회)
-실행용 체크박스 목록의 **단일 진실 = 저장소 루트 [`CHECKLIST.md`](../../CHECKLIST.md)**. 항목을 그대로 체크하며 진행하고, 완료 항목은 `[done]` 로 표시한다.
+## Phase 0 — 환경 셋업 (프로젝트당 1회)
+`kit-install core`(또는 planning-start)가 골격을 깔고 나면 남는 일은 아래 흐름이다. 별도 체크리스트 파일은 두지 않는다 — 실제 프로젝트에서 체크된 적이 없어 1.4.0 에 뺐다. 진행 확인은 `scripts/check-docs.sh` 가 한다.
 
-> 핵심 흐름만: 저장소·첫 커밋 → Core/App 분리 → 얇은 진입점(import + Rule Index) → rules/ 모듈(항상/작업별) → 가드레일(금지+대안+이유) → 1초 검증(`commands.md`)·정합성(`check-docs.sh`) → 사람/AI 경계 → DEVLOG·HISTORY·SHARE 생성.
+> 저장소·첫 커밋 → 얇은 진입점(import + Rule Index) 정리 → rules/ 모듈(항상/작업별) → 가드레일(금지+대안+이유) → (코드가 있으면) Core/App 분리·1초 검증(`commands.md`) → 정합성(`check-docs.sh`) → 사람/AI 경계 → DEVLOG·HISTORY 시작.
 
 ## 승인 게이트 (★ 단계 전환은 사람의 '네' 를 받고 넘어간다)
 
