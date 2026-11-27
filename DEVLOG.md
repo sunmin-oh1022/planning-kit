@@ -163,3 +163,8 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 ### 2026-11-27 · 1.4.2 릴리스
 - 제품명 통일(b64f440)과 build-index 수정(ebba3a4)을 1.4.2 로 묶었다. 영향도 교차 검증 필요 — 계약 제목을 Studio 호환성 검사가 보므로. Studio 는 0740bb9 부터 두 제목을 받아 수정 없음.
 - 패키지 167개 파일, 패키지 안 설치기로 1.4.1 업그레이드 34개 보존·신규 3트랙·verify-studio 통과.
+
+## 2026-11-27 · Studio 교차 검증을 Studio Next 기준으로
+- 옛 Releasekit Studio 를 더 이상 업데이트하지 않기로 해, `tests/verify-studio.mjs` 를 Studio Next 의 `core/scan.mjs` 로 다시 썼다. 신규 3트랙(산출물 0·기본 문서·첫 할 일·코치 기록), 업그레이드 프로젝트(REQ·POL·SCR), 구조 선언(layout) 판독을 계약 기준으로 본다.
+- 처음 돌리자 Studio Next 가 킷 예시 SCR-001·FLOW-001 을 산출물로 세는 계약 차이(§3.3)가 나왔다. Studio Next 에서 고쳤다(옛 Studio 와 같은 '채우지 않은 예시' 판정).
+- 제품 계약 §5 체크리스트에 실행 방법과 기준 변경을 적었다.

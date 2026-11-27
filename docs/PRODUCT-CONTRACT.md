@@ -113,6 +113,9 @@
 - [ ] 신규 `kit-install core`로 `doctor`, `check-docs.sh`, 문서·상태 집계를 검증했다.
 - [ ] 기존 프로젝트 업그레이드가 사용자 문서를 보존하는지 검증했다.
 - [ ] `교차 검증 필요` 이상이면 Studio 호환성 스크립트를 신규·기존 픽스처에 실행했다.
+  `python3 tests/verify-upgrade.py <직전 .plugin> <작업 폴더> [<새 패키지의 kit/tools/kit-install>]` 로 픽스처를 만든 뒤
+  `node tests/verify-studio.mjs <작업 폴더> <버전> <Studio Next 소스 루트>`. 2026-11-27 부터 기준은 **Studio Next**(`core/scan.mjs`)다 —
+  옛 Releasekit Studio 는 더 이상 업데이트하지 않는다. 1.4.2 까지의 이력은 옛 Studio 로 검증한 기록이다.
 - [ ] `Studio 수정 필요`면 Studio 수정 상태·호환 범위·배포 순서를 확인했다.
 - [ ] 아래 영향도 이력에 근거(검증 명령·결과·양쪽 커밋 또는 버전)를 남겼다.
 - [ ] 영향도 판정과 교차 검증이 끝난 뒤에만 `VERSION` 상승·패키지 빌드·배포를 시작한다.
