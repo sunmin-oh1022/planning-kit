@@ -149,3 +149,9 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 
 ### 2026-11-27 · 1.4.1 릴리스
 - 영향도 판정 **교차 검증 필요**(DECISIONS core 이동, 선택 문서 PUBLISH-LOG 형식 추가). Releasekit Studio 수정 없음, Studio Next 는 alpha.3 에서 판독 추가. 근거는 docs/PRODUCT-CONTRACT.md §3.3·§6·docs/RELEASE-1.4.1.md.
+
+## 2026-11-27 · 사용자-facing 제품명을 Planning Kit 으로 통일
+- 표기가 셋으로 갈려 있었다: Releasekit Plugin(1.0.0 공식·계약·빌드 검사·Studio 문구) · PlanningKit Plugin(plugin/README 본문·루트 README·1.2.x 노트) · Planning Kit(1.2.3~ 노트·세미나 가이드·Studio 일부). 최근 쓰임과 기술 ID `planning-kit` 에 맞춰 **Planning Kit** 으로 정했다. "기획 코치"는 이름이 아니라 역할 설명으로 남긴다.
+- 바꾼 곳: 제품 계약 §1(변경일·옛 이름 기록 원칙 포함), build-plugin 계약 제목 검사, plugin/README·README-github 제목, 시작-안내 제목과 낡은 "1.0.1" 안내, 루트 README, obsidian 계약 노트.
+- 고치지 않은 곳: 지난 릴리스 노트·변경 이력·DEVLOG 의 옛 이름(그때의 사실), 루트 README 의 2026-08-29 상태 절.
+- 남은 일: Releasekit Studio 화면 문구("Releasekit Plugin 1.x로 세팅된 프로젝트" 등)는 Studio 저장소 작업.

@@ -97,8 +97,8 @@ def validate(build: Path) -> list:
     product_contract = build / "docs/PRODUCT-CONTRACT.md"
     if product_contract.is_file():
         contract_text = product_contract.read_text(encoding="utf-8")
-        if not contract_text.startswith("# Releasekit Plugin"):
-            errors.append("제품 계약의 사용자-facing 제품명이 Releasekit Plugin이 아님")
+        if not contract_text.startswith("# Planning Kit"):
+            errors.append("제품 계약의 사용자-facing 제품명이 Planning Kit이 아님")
     for rel in ("kit/core/DEVLOG.md",):
         if not (build / rel).is_file():
             errors.append(f"신규 프로젝트용 빈 기록 템플릿 누락: {rel}")

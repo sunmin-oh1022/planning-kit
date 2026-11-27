@@ -1,19 +1,19 @@
-# Releasekit Plugin ↔ Releasekit Studio 제품 계약
+# Planning Kit ↔ Releasekit Studio 제품 계약
 
-> 이 문서는 Releasekit Plugin이 프로젝트 폴더에 남기고 Releasekit Studio가 소비하는 **외부 계약의 단일 진실**이다.
+> 이 문서는 Planning Kit이 프로젝트 폴더에 남기고 Releasekit Studio가 소비하는 **외부 계약의 단일 진실**이다.
 > Plugin 릴리스마다 이 문서의 계약 목록과 변경분을 대조해 Studio 영향도를 판정한다.
 
 ## 1. 제품명과 기술 ID
 
 | 구분 | 값 | 규칙 |
 | --- | --- | --- |
-| 사용자-facing 제품명 | **Releasekit Plugin** | 설치 안내·변경 이력·Studio UI에 쓴다. |
+| 사용자-facing 제품명 | **Planning Kit** | 설치 안내·변경 이력·Studio UI에 쓴다. 2026-11-27 에 Releasekit Plugin(1.0.0~)에서 바꿨다. 지난 릴리스 기록의 옛 이름(Releasekit Plugin·PlanningKit Plugin)은 고치지 않는다. |
 | 연동 제품명 | **Releasekit Studio** | Plugin 산출물을 읽는 데스크톱 제품을 가리킨다. |
 | 기술 ID | `planning-kit` | 플러그인 매니페스트 `name`, `status.json` 의 `plugin.name`, 저장소·설치 호환성에서 유지한다. |
 | 패키지 파일 | `planning-kit.plugin` | 기존 설치·업데이트 경로를 위해 이름을 바꾸지 않는다. |
 | 설치본 내 계약 | `docs/PRODUCT-CONTRACT.md` | 1.0.0부터 패키지에 포함한다. 소스 문서와 같은 외부 계약·영향도 이력을 제공한다. |
 
-**표시에는 Releasekit Plugin, 기계 비교에는 `planning-kit`을 쓴다.** 제품명 변경을 기술 ID 마이그레이션으로 확대하지 않는다.
+**표시에는 Planning Kit, 기계 비교에는 `planning-kit`을 쓴다.** 제품명 변경을 기술 ID 마이그레이션으로 확대하지 않는다.
 
 ## 2. 계약 우선순위와 폴백
 
@@ -31,7 +31,7 @@
 
 | 필드 | 타입·값 | Studio 해석 |
 | --- | --- | --- |
-| `kitVersion` | semver 문자열 | Releasekit Plugin 호환성 기준. |
+| `kitVersion` | semver 문자열 | Planning Kit 호환성 기준. |
 | `installedAt` | UTC ISO-8601 문자열 | 마지막 core/pack 성공 기록 시각. |
 | `packs` | 문자열 배열 | 설치된 **선택 팩**. `[]`는 누락이 아니라 “선택 팩 없음”인 정상값이다. `core`는 넣지 않는다. |
 | `track` | `lite` / `standard` / `large` | 설치된 문서 세트 규모. |

@@ -1,8 +1,8 @@
-# Releasekit Plugin
+# Planning Kit
 
 Claude를 **기획 코치**로 만드는 플러그인. 설치하면 "기획 시작하자"라는 말 한마디로 프로젝트 폴더에 기획 문서 체계가 세팅되고, 이후 요구사항 정리 → 화면 확인 → 화면설계서 산출까지 코치와 대화하며 진행합니다.
 
-> 사용자-facing 제품명은 **PlanningKit Plugin**. 기존 설치 호환성을 위해 매니페스트·파일·JSON의 기술 ID `planning-kit`은 유지합니다.
+> 사용자-facing 제품명은 **Planning Kit**. 기존 설치 호환성을 위해 매니페스트·파일·JSON의 기술 ID `planning-kit`은 유지합니다.
 > 현재 버전은 **1.4.1**입니다. Releasekit Studio 외부 계약과 릴리스별 영향도 체크리스트는 패키지의 `docs/PRODUCT-CONTRACT.md`와 [소스 저장소의 제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
 
 ## 사용법
