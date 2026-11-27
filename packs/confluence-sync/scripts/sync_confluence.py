@@ -44,6 +44,8 @@ import frontmatter
 import markdown
 import requests
 
+from publish_log import append as record_publish
+
 
 MERMAID_BLOCK = re.compile(r"```mermaid\s*\n(.*?)```", re.DOTALL)
 MD_IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"([^\"]*)\")?\)")
@@ -183,6 +185,12 @@ class ConfluenceDCClient(ConfluenceClient):
             raise RuntimeError(
                 f"upload_attachment {attachment_name} failed [{r.status_code}]: {r.text}"
             )
+
+
+def page_link(client: ConfluenceClient, page_id: str) -> str:
+    """사람이 여는 페이지 주소 — Cloud 는 /wiki 아래에 있다."""
+    prefix = "/wiki" if isinstance(client, ConfluenceCloudClient) else ""
+    return f"{client.base_url}{prefix}/pages/viewpage.action?pageId={page_id}"
 
 
 def make_client(base_url: str, email: str, api_token: str) -> ConfluenceClient:
@@ -403,6 +411,12 @@ def sync_file(
                     current_version=version,
                 )
                 print(f"  ✓ page {page_id}: v{version} → v{version + 1}")
+                # 게시 기록 — Studio 등이 '게시 뒤 바뀐 문서'를 알아보는 근거 (rules/behavior.md §3.8)
+                try:
+                    doc = path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+                except ValueError:
+                    doc = path.as_posix()
+                record_publish(Path.cwd(), doc, "Confluence", page_link(client, page_id), f"{title} v{version + 1}")
             return None
     except Exception as e:  # noqa: BLE001
         print(f"::error file={path}::동기화 실패: {e}")

@@ -898,7 +898,7 @@ else
           REQ) miss "$flabel 끊긴 참조 $rid — REQ.md·INDEX.md·domains/ 에 없음" ;;
           POL) miss "$flabel 끊긴 참조 $rid — POL.md·domains/ 에 없음" ;;
           SCR) miss "$flabel 끊긴 참조 $rid — docs/screens/$rid.md·domains/ 에 없음 (미정이면 (미정) 으로 적는다)" ;;
-          DEC) miss "$flabel 끊긴 참조 $rid — DECISIONS.md 에 없음(의사결정 로그 팩 필요)" ;;
+          DEC) miss "$flabel 끊긴 참조 $rid — DECISIONS.md 에 없음" ;;
           TC)  miss "$flabel 끊긴 참조 $rid — TC.md·domains/ 에 없음" ;;
         esac
         BROKEN=$((BROKEN+1))

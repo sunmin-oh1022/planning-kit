@@ -15,6 +15,7 @@
 | --- | --- |
 | `scripts/sync.sh` | 진입 스크립트 (환경변수 로드 후 sync_confluence.py 실행) |
 | `scripts/sync_confluence.py` | Confluence REST API 클라이언트 |
+| `scripts/publish_log.py` | 게시에 성공한 문서를 `docs/PUBLISH-LOG.md`(게시 기록)에 한 줄씩 남긴다. dry-run 은 남기지 않는다 |
 | `scripts/requirements.txt` | Python 의존성 |
 | `.env.confluence.example` | 설정 템플릿 (URL·USER·API_TOKEN·SPACE_KEY) |
 

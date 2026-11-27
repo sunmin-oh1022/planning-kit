@@ -1,13 +1,11 @@
 name: decision-log
 version: 1.0.0
-description: 의사결정 단일 로그(DECISIONS.md) + 회의록 원본 보관 규칙(docs/meetings/) + 회의록→로그 동기화 스킬(decision-sync)
+description: 회의록 원본 보관 규칙(docs/meetings/) + 회의록→결정 로그 동기화 스킬(decision-sync). 결정 로그(docs/DECISIONS.md) 자체는 core 기본 문서다
 authors: [ria.sunmin]
 
 files:
   - src: .claude/skills/decision-sync/SKILL.md
     dst: .claude/skills/decision-sync/SKILL.md
-  - src: docs/DECISIONS.md
-    dst: docs/DECISIONS.md
   - src: docs/meetings/README.md
     dst: docs/meetings/README.md
 
@@ -24,4 +22,4 @@ activation:
 uninstall:
   - "files 목록의 dst 경로 삭제"
   - "CLAUDE.md PACK-SLOT:skills 에 주입된 1줄 제거"
-  - "docs/DECISIONS.md · docs/meetings/ 는 의사결정 이력이라 보존 강력 권장"
+  - "docs/meetings/ 는 의사결정 이력이라 보존 강력 권장 (docs/DECISIONS.md 는 core 문서라 팩 제거와 무관)"

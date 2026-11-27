@@ -26,7 +26,7 @@ DECISIONS.md로 이관해줘. 결정권자·기한 빈 건 물어봐."
 ### 2. 확인
 
 - 새 세션에서 "결정 반영" · "요즘 뭐가 미결이지?" 트리거 → `decision-sync` 자동 제안
-- `docs/DECISIONS.md` · `docs/meetings/README.md` 존재 확인
+- `docs/meetings/README.md` 존재 확인 (`docs/DECISIONS.md` 는 core 가 깐다)
 
 ## 제거
 

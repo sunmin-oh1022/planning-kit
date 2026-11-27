@@ -9,6 +9,8 @@ files:
     mode: "755"
   - src: scripts/sync_confluence.py
     dst: scripts/sync_confluence.py
+  - src: scripts/publish_log.py
+    dst: scripts/publish_log.py
   - src: scripts/requirements.txt
     dst: scripts/requirements.txt
   - src: .env.confluence.example

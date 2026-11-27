@@ -134,3 +134,10 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 - 영향도 판정 **교차 검증 필요**(kit.json `layout` 추가·관리 외 키 보존, check-docs 출력 변화). Studio 수정 없음(be177ef 까지 구조 선언 판독 구현). 근거는 docs/PRODUCT-CONTRACT.md §6·docs/RELEASE-1.4.0.md.
 - 패키지 163개 파일, 패키지 안 설치기로 1.3.1 업그레이드 35개 보존·신규 3트랙 ALL GREEN·verify-studio 통과.
 - 1.1.0 시절 남은 문서 수정 정리: README-github 이력에 1.1.0~1.2.2 를 바로 넣고, 시작-안내의 '1.1 업데이트 적용' 절을 버전 공통 '업데이트 적용' 절로 바꿨다. 같은 파일이 NFD·NFC 두 이름으로 추적되던 중복 기록(NFD)을 뺐다.
+
+### 2026-11-27 · 결정 로그 core 이동, 게시 기록(PUBLISH-LOG) 신설 — Studio Next 첫날 경험
+- 계기: 신규 세팅 프로젝트를 Studio Next 로 열면 lite·large(decision-log 미설치)에서 '기본 문서 없음 — DECISIONS' 가 첫 할 일로 떴다. core 문서(FEAT·BACKLOG·SCHEDULE·behavior)는 이미 DECISIONS.md 를 참조하는데 파일은 팩에만 있었다.
+- `docs/DECISIONS.md` 를 decision-log 팩 → core 로 옮겼다(모든 트랙). 팩은 decision-sync 스킬과 meetings/ 만 더한다. 기존 프로젝트는 `kit-install core` 업그레이드에서 없을 때만 새로 받는다(docs/ 는 사용자 내용 — 덮지 않음).
+- 게시 기록 `docs/PUBLISH-LOG.md` 형식을 `rules/behavior.md` §3.8 로 정했다. 게시처 무관(Confluence·Notion·메일…), **게시하는 프로젝트만** — core 에 빈 파일을 깔지 않고 처음 게시할 때 생긴다. confluence-sync 는 게시 성공 시 `scripts/publish_log.py` 로 한 줄을 남긴다(dry-run 제외).
+- Studio Next 짝 변경: 킷 표시(.planning/kit.json)+REQ.md 만 있는 새 프로젝트 인식, 첫 요건 할 일, 기울임 예시 ID 를 끊긴 참조에서 제외, PUBLISH-LOG 판독, 기록 없으면 공유 단계 '해당 없음'.
+- 검증: 전체 테스트 77건 통과(신규 3건), 신규 standard+confluence-sync doctor·check-docs ALL GREEN, publish_log 로 한 줄 남긴 뒤 Studio 스캔에서 공유 단계 partial·게시 뒤 변경 0.

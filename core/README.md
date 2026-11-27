@@ -75,6 +75,8 @@ my-new-project/
 │   ├── REQ.md · INDEX.md · _labels.md             (요건·인덱스·라벨)
 │   ├── IA.md                                      (정보구조 — 메뉴↔화면 매핑)
 │   ├── TC.md                                      (Given–When–Then)
+│   ├── DECISIONS.md · BACKLOG.md                  (결정 로그 ★상태의 단일 진실 · 미룬 일)
+│   ├── PUBLISH-LOG.md                             (게시 기록 — 게시하는 프로젝트만, 처음 게시할 때 생김)
 │   ├── PRIVACY.md · RELEASE.md                    (출시 운영 — 개인정보 처리방침·릴리스 노트)
 │   ├── screens/        SCR-### (★ 상태 매트릭스 6개)
 │   ├── flows/          FLOW-### (사용자 플로우)
@@ -119,6 +121,8 @@ my-new-project/
 | `docs/_labels.md` | 라벨 사전 (횡단 관심사만) |
 | `docs/screens/SCR-###.md` | 화면별 상태 매트릭스 6개 |
 | `docs/TC.md` | Given–When–Then |
+| `docs/DECISIONS.md` | 결정 로그 — 한 결정 = 한 행, 미결·확정 상태의 단일 진실 |
+| `docs/PUBLISH-LOG.md` | 게시 기록 — 밖으로 내보낼 때마다 한 줄 (게시하는 프로젝트만, `rules/behavior.md` §3.8) |
 
 ## ID 체계
 - 소·중규모: `REQ-### → SCR-### → TC-###`, 정책 `POL-###`, 플로우 `FLOW-###`
