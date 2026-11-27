@@ -155,3 +155,7 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 - 바꾼 곳: 제품 계약 §1(변경일·옛 이름 기록 원칙 포함), build-plugin 계약 제목 검사, plugin/README·README-github 제목, 시작-안내 제목과 낡은 "1.0.1" 안내, 루트 README, obsidian 계약 노트.
 - 고치지 않은 곳: 지난 릴리스 노트·변경 이력·DEVLOG 의 옛 이름(그때의 사실), 루트 README 의 2026-08-29 상태 절.
 - 남은 일: Releasekit Studio 화면 문구("Releasekit Plugin 1.x로 세팅된 프로젝트" 등)는 Studio 저장소 작업.
+
+## 2026-11-27 · build-index 가 프로젝트 양식 목차를 덮던 결함
+- 01_AML 에 1.4.1 을 적용하다 발견. 구조 선언 프로젝트에서 '## 기능 요건' 절이 없는 INDEX 는 `| ID |` 로 시작하는 첫 표를 킷 표로 바꿨는데, RA 처럼 원문 링크·우선순위만 둔 목차까지 바꿔 칸이 사라졌다(적용 직후 되돌림, 원본 손실 없음).
+- 이제 머리글이 킷 양식과 같은 표만 바꾸고, 다른 양식만 있는 INDEX 는 `!` 로 알리고 건드리지 않는다. 테스트 `test_6_build_index_leaves_project_format_index`.

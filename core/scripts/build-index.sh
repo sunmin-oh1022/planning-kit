@@ -19,7 +19,8 @@
 #   · 도메인 폴더(예: docs/STR/)에 INDEX.md 가 있으면 그 도메인 요건은 그 INDEX 로 간다.
 #     없으면 루트 docs/INDEX.md 로 간다(킷 표준과 같다).
 #   · ID 는 선언된 순서로 읽는다(도메인 우선이면 `### STR-REQ-001 — 제목`).
-#   · INDEX 에 '## 기능 요건'·'## 비기능 요건' 절이 없으면 `| ID |` 로 시작하는 첫 표를 교체한다.
+#   · INDEX 에 '## 기능 요건'·'## 비기능 요건' 절이 없으면 머리글이 킷 양식(ID·제목·도메인·상태…)과 같은
+#     첫 표만 교체한다. 다른 양식의 표만 있는 INDEX 는 건드리지 않고 알린다(프로젝트가 정한 목차일 수 있다).
 #
 # 읽는 곳: docs/REQ.md · docs/domains/*/REQ.md · docs/domains/*.md 의 `### REQ-...` 항목
 # 기능/비기능 판정: 일련번호가 1로 시작하면 비기능 (REQ-1xx · REQ-{DOM}-1xxx)
@@ -126,11 +127,17 @@ def replace_section(t, heading, body):
         return t, False
     return t[:m.start(2)] + body + "\n\n" + t[m.end(2):], True
 
+def cells(row):
+    return [c.strip() for c in row.strip().strip("|").split("|")]
+
+KIT_HEAD = cells(HEAD.split("\n")[0])
+
 def replace_first_table(t, body):
-    """`| ID |` 로 시작하는 첫 표(머리·구분·행)를 body 로 바꾼다."""
+    """머리글이 킷 양식과 같은 첫 표(머리·구분·행)를 body 로 바꾼다.
+    `| ID |` 로 시작해도 칸이 다른 표(원문 링크·우선순위만 둔 목차 등)는 프로젝트 양식이라 건드리지 않는다."""
     lines = t.split("\n")
     for i, line in enumerate(lines):
-        if re.match(r"^\|\s*ID\s*\|", line) and i + 1 < len(lines) and re.match(r"^\|\s*:?-{3,}", lines[i + 1]):
+        if cells(line) == KIT_HEAD and i + 1 < len(lines) and re.match(r"^\|\s*:?-{3,}", lines[i + 1]):
             j = i + 2
             while j < len(lines) and lines[j].startswith("|"):
                 j += 1
@@ -182,8 +189,7 @@ for index_path, sources, label in targets:
     elif not ok1 and not ok2:
         new_text, ok = replace_first_table(text, HEAD + "\n" + "\n".join(render(r) for r in rows))
         if not ok:
-            print(f"✗ [{label}] {index_path} 에 '## 기능 요건'·'## 비기능 요건' 절도, `| ID |` 표도 없다.")
-            failed += 1
+            print(f"! [{label}] {index_path} 에 킷 양식 표(| ID | 제목 | 도메인 | 상태 | …)가 없어 건드리지 않았다 — 프로젝트 양식 목차로 본다.")
             continue
         print(f"[{label}] {index_path} — 본문 항목 {len(rows)}건 (표 하나) — 출처 {n_src}개 파일")
     else:

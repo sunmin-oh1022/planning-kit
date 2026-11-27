@@ -177,6 +177,22 @@ class DomainFirstProject(unittest.TestCase):
         finally:
             kit.write_text(before, encoding="utf-8")
 
+    def test_6_build_index_leaves_project_format_index(self):
+        # 01_AML 의 RA 처럼 원문 링크·우선순위만 둔 목차는 프로젝트 양식이다 — 킷 표로 바꾸면 칸이 사라진다
+        import shutil
+        d = self.root / "docs" / "RA"
+        d.mkdir(parents=True)
+        (d / "REQ.md").write_text("# RA\n\n" + req_block("RA-REQ-001", "RA 메뉴"), encoding="utf-8")
+        own = "# RA 목차\n\n| ID | 요구 | 우선순위 | 원문 |\n| --- | --- | --- | --- |\n| RA-REQ-001 | RA 메뉴 | 미기재 | [원문](https://example.com) |\n"
+        (d / "INDEX.md").write_text(own, encoding="utf-8")
+        try:
+            r = self.sh("scripts/build-index.sh", "--write")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("건드리지 않았다", r.stdout)
+            self.assertEqual((d / "INDEX.md").read_text(encoding="utf-8"), own)
+        finally:
+            shutil.rmtree(d)
+
     def test_5_baseline_counts_domain_first(self):
         r = subprocess.run([sys.executable, str(BASELINE), "build", str(self.root), "--version", "v0.1",
                             "--date", "2026-11-25", "--summary", "t", "--author", "t"],
