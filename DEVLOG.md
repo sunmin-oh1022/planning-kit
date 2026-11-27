@@ -146,3 +146,6 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 - 게시 기록 `docs/PUBLISH-LOG.md` 형식을 `rules/behavior.md` §3.8 로 정했다. 게시처 무관(Confluence·Notion·메일…), **게시하는 프로젝트만** — core 에 빈 파일을 깔지 않고 처음 게시할 때 생긴다. confluence-sync 는 게시 성공 시 `scripts/publish_log.py` 로 한 줄을 남긴다(dry-run 제외).
 - Studio Next 짝 변경: 킷 표시(.planning/kit.json)+REQ.md 만 있는 새 프로젝트 인식, 첫 요건 할 일, 기울임 예시 ID 를 끊긴 참조에서 제외, PUBLISH-LOG 판독, 기록 없으면 공유 단계 '해당 없음'.
 - 검증: 전체 테스트 77건 통과(신규 3건), 신규 standard+confluence-sync doctor·check-docs ALL GREEN, publish_log 로 한 줄 남긴 뒤 Studio 스캔에서 공유 단계 partial·게시 뒤 변경 0.
+
+### 2026-11-27 · 1.4.1 릴리스
+- 영향도 판정 **교차 검증 필요**(DECISIONS core 이동, 선택 문서 PUBLISH-LOG 형식 추가). Releasekit Studio 수정 없음, Studio Next 는 alpha.3 에서 판독 추가. 근거는 docs/PRODUCT-CONTRACT.md §3.3·§6·docs/RELEASE-1.4.1.md.

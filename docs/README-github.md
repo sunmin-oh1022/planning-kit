@@ -4,7 +4,7 @@
 > 요구사항 정리부터 화면설계서까지 코치와 대화하며 만듭니다. 터미널·코딩 지식이 필요 없습니다.
 
 > 기술 ID·설치 파일명은 기존 호환성을 위해 `planning-kit`을 유지합니다. Releasekit Studio 연동 계약은 [제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
-> 현재 버전은 **1.4.0**이며, 설치 패키지에도 제품 계약이 `docs/PRODUCT-CONTRACT.md`로 포함됩니다.
+> 현재 버전은 **1.4.1**이며, 설치 패키지에도 제품 계약이 `docs/PRODUCT-CONTRACT.md`로 포함됩니다.
 
 ## 설치 (5분)
 
@@ -24,6 +24,11 @@
 ---
 
 ## 버전 히스토리
+
+### v1.4.1 (2026-11-27)
+- 결정 로그(`docs/DECISIONS.md`)가 모든 프로젝트에 기본으로 깔립니다. 회의록 반영 스킬은 decision-log 팩에 그대로 있습니다.
+- 게시처와 무관한 게시 기록(`docs/PUBLISH-LOG.md`) 형식을 정했습니다. 게시하는 프로젝트에만 처음 게시할 때 생기며, Confluence 동기화 팩은 게시에 성공하면 기록을 스스로 남깁니다.
+- [변경 내역](RELEASE-1.4.1.md) 참조.
 
 ### v1.4.0 (2026-11-25)
 - 도메인이 앞에 오는 구조(`STR-REQ-001`, `docs/STR/`)를 `.planning/kit.json` 의 `layout` 선언으로 지원합니다. 검사·인덱스·통합 기획 기준서가 선언을 읽습니다. 선언이 없으면 종전과 같습니다.

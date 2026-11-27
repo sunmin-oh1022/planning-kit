@@ -73,6 +73,8 @@
 | 화면 | `docs/screens/SCR-*.md` 또는 `docs/domains/**/SCR-*.md`. 파일명의 SCR ID가 식별자. |
 | 검증 | `docs/TC.md`, 도메인 분할 TC 문서. 실제 항목은 코드블록 밖 TC 헤더·표 행. |
 | 정책·플로우 | `docs/POL.md`, `docs/flows/FLOW-*.md`, 도메인 분할 문서. |
+| 결정 로그 | `docs/DECISIONS.md`(1.4.1~ core 기본 문서, 모든 트랙). 실제 결정은 코드블록 밖 표의 `| DEC-... |` 행. 기울임(`*DEC-001*`) 예시 행은 결정이 아니다. |
+| 게시 기록 | `docs/PUBLISH-LOG.md`(1.4.1~, 선택 — 처음 게시할 때 생김). 표 머리 `게시 일시 · 문서 · 게시처 · 링크 · 메모`, 일시 `YYYY-MM-DD[ HH:mm]`, 문서 칸은 파일 경로 또는 `/` 로 끝나는 폴더(여러 개는 `,`·`·`). 행은 지우지 않는다. 파일이 없으면 게시하지 않는 프로젝트다. |
 | 파생 상태 | `ROADMAP.md`는 진척판이며 요건·일정의 단일 진실이 아니다. Studio는 REQ·INDEX·status를 우선한다. |
 
 - ID: `REQ|POL|SCR|TC|FLOW-###` 또는 도메인형 `REQ-{DOMAIN}-####` 등. FEAT는 `FEAT-##` / `FEAT-{DOMAIN}-##` 로컬 ID다.
@@ -119,6 +121,7 @@
 
 | Plugin | 판정 | 변경된 계약 | Studio 조치·교차 검증 | 결과·근거 |
 | --- | --- | --- | --- | --- |
+| 1.4.1 | **교차 검증 필요** | `docs/DECISIONS.md` 를 decision-log 팩에서 core 로 이동(모든 트랙에 존재, 팩 ID·팩의 나머지 파일 유지). 선택 문서 `docs/PUBLISH-LOG.md`(게시 기록) 형식 추가 — §3.3. `check-docs.sh` DEC 끊긴 참조 문구에서 '(의사결정 로그 팩 필요)' 제거 — 줄 머리·요약·exit code 유지. | Releasekit Studio 수정 없음. Studio Next 는 게시 기록 판독·킷 새 프로젝트 인식을 추가(1dc809c, 2.0.0-alpha.3). 구 킷 프로젝트(DECISIONS·PUBLISH-LOG 없음)도 종전대로 읽는다. | 2026-11-27: 77 tests PASS. 1.4.0 패키지 → 현재 업그레이드 34개 보존·신규 3트랙(+6팩) ALL GREEN. Releasekit Studio be177ef `verify-studio.mjs` 통과. Studio Next alpha.3 신규 3트랙: 빠진 기본 문서 0·첫 요건·공유 '해당 없음'. RELEASE-1.4.1.md 참조. |
 | 1.4.0 | **교차 검증 필요** | `kit.json` 에 선택 키 `layout` 추가(Studio 와 공유하는 구조 선언 v1) 및 관리 외 키 보존. 선언 시 도메인 우선 ID·도메인 폴더를 읽는다. `check-docs.sh` 출력: `✓ CHECKLIST.md` 줄 제거, FEAT 가드 오판 해소, 선언 시 도메인별 줄 추가 — 줄 머리 `✓/!/✗`·마지막 요약·exit code 계약은 유지. 신규 세팅에서 `CHECKLIST.md`·`SHARE.md` 제외(Studio `REQUIRED_PATHS` 아님). | Studio 수정 없음 — 구조 선언 판독은 Studio be177ef 까지 이미 구현. 신규 3트랙·1.3.1 업그레이드 픽스처를 실제 Studio 파서로 교차 검증, 도메인 우선 사본에서 Plugin 이 보존한 `layout` 을 Studio 가 `source: kit` 로 읽음. | 2026-11-25: 전체 자동 테스트 통과(신규 12건), verify-upgrade.py 사용자 파일 35개 보존, verify-studio.mjs 통과, 도메인 우선 사본 Studio 요건 76·화면 19 = 기준서 수치. Plugin 소스 be47800·dee0fcd, Studio be177ef. RELEASE-1.4.0.md 참조. |
 | 1.3.1 | **영향 없음** | 기준서 내부 HTML/manifest/CLI만 변경. §3의 JSON·문서 구조·상태·팩 ID·검증 출력 유지. | Studio 수정 없음. Plugin 단독 검증. | 2026-11-02: 전체 62 tests PASS. 변경과 기준서 CLI 호환 주의사항은 RELEASE-1.3.1.md 참조. |
 | 1.3.0 (미배포) | **교차 검증 필요** | 기존 외부 JSON·팩 ID·상태·검증 출력 유지. 기준서 HTML/manifest/개정 이력 파생본 및 매뉴얼 내부 자산 추가·개선. | 신규 3트랙/1.2.2 업그레이드 실제 Studio 파서 및 기준서 추가 후 집계 확인. Studio 수정 없음. | 2026-10-26: 58 unit tests, verify-upgrade.py 사용자 파일 35개 보존, verify-studio.mjs 및 doctor/check-docs 통과. RELEASE-1.3.0.md 참조. 공식 패키지 해시 승인·공개 배포는 미수행. |
