@@ -4,7 +4,7 @@
 > 요구사항 정리부터 화면설계서까지 코치와 대화하며 만듭니다. 터미널·코딩 지식이 필요 없습니다.
 
 > 기술 ID·설치 파일명은 기존 호환성을 위해 `planning-kit`을 유지합니다. Releasekit Studio 연동 계약은 [제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
-> 현재 버전은 **1.4.1**이며, 설치 패키지에도 제품 계약이 `docs/PRODUCT-CONTRACT.md`로 포함됩니다.
+> 현재 버전은 **1.4.2**이며, 설치 패키지에도 제품 계약이 `docs/PRODUCT-CONTRACT.md`로 포함됩니다.
 
 ## 설치 (5분)
 
@@ -24,6 +24,11 @@
 ---
 
 ## 버전 히스토리
+
+### v1.4.2 (2026-11-27)
+- 제품 이름을 **Planning Kit** 으로 통일했습니다. 설치 파일명과 기술 ID(`planning-kit`)는 그대로입니다.
+- 도메인별 폴더 구조에서 인덱스를 다시 만들 때, 프로젝트가 따로 정한 양식의 목차 표를 덮어쓰던 문제를 고쳤습니다.
+- [변경 내역](RELEASE-1.4.2.md) 참조.
 
 ### v1.4.1 (2026-11-27)
 - 결정 로그(`docs/DECISIONS.md`)가 모든 프로젝트에 기본으로 깔립니다. 회의록 반영 스킬은 decision-log 팩에 그대로 있습니다.
