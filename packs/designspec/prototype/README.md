@@ -70,7 +70,7 @@ bash prototype/build-all.sh          # ★ USER·ADMIN 화면설계서 PDF 전�
 | SCR-{DOMAIN}-002 홈페이지 관리(CMS) | `#cms` | p11~12 | v0.1 |
 | SCR-{DOMAIN}-002 사용자 관리 | `#users` | p13~14 | v0.1 |
 
-> 화면설계서 앞부분(공통): **p1 표지(.cover) · p2 프로젝트 개요(.summary, docs/PRD.md 기준) · p3 개정이력(.revision) · p4 정보구조 IA(.ia, docs/IA.md 도메인 테이블)**. 이후 화면별 2p. → **`prototype/_template.designspec.html`** 가 이 앞 4페이지+스타일의 템플릿(IA는 도메인 테이블만 채움). 새 도메인 화면설계서는 이를 복사해 IA 테이블·화면 페이지를 추가한다.
+> 화면설계서 앞부분(공통): **p1 표지(.cover) · p2 개정이력(.revision) · p3 정보구조 IA(.ia, docs/IA.md 도메인 테이블)**. 이후 화면별 2p. 프로젝트 개요(.summary) 페이지는 2026-11-30부터 두지 않는다. → **`prototype/_template.designspec.html`** 가 이 앞 3페이지+스타일의 템플릿(IA는 도메인 테이블만 채움). 새 도메인 화면설계서는 이를 복사해 IA 테이블·화면 페이지를 추가한다.
 > ★ **개정이력(.revision) 페이지는 기획자가 직접 관리** — 자동으로 행 추가/수정하지 말 것(HTML에도 주석). 프로토타입은 사이드 메뉴로 화면 전환(SPA).
 
 > USER 콘솔 설계 대상 화면 3개 모두 완료(v0.1). `[{DOMAIN}] 화면설계서_v0.1.pdf` = **표지 1p + 화면 3×2p = 7p**. {도메인 기능}·{도메인 기능}·외부 연동 시스템는 SSO 외부 링크라 화면 설계 대상 아님.
@@ -118,7 +118,7 @@ bash prototype/build-all.sh          # ★ USER·ADMIN 화면설계서 PDF 전�
 prototype/
 ├── build-all.sh                        ← ★ 모든 화면설계서 PDF 한 번에 빌드 (기획자용 단축)
 ├── build-pdf.sh                        ← 단일 화면설계서 PDF 빌드(가로 297mm 고정·세로 최소 210mm 자동)
-├── _template.designspec.html           ← ★ 화면설계서 템플릿(표지·개요·개정이력+스타일). 새 도메인은 복사해 화면 추가
+├── _template.designspec.html           ← ★ 화면설계서 템플릿(표지·개정이력+스타일). 새 도메인은 복사해 화면 추가
 ├── console/   USER (사용자 콘솔)   — [{DOMAIN}] 프로토타입_v0.1.html · [{DOMAIN}] 화면설계서.designspec.html → _v0.1.pdf
 ├── admin/     ADMIN (관리자 콘솔)  — [{DOMAIN2}] 프로토타입_v0.1.html · [{DOMAIN2}] 화면설계서.designspec.html → _v0.1.pdf
 └── shared/    (공통 CSS/JS/mock — 필요 시)

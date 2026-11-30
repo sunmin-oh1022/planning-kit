@@ -61,25 +61,12 @@ placeholders:
   - path: prototype/_template.designspec.html
     tokens:
       - PROJECT_NAME
-      - PROJECT_NAME_EN
       - TEAM
       - AUTHOR
       - BRAND_HTML
       - ORG
       - YEAR
       - SLOGAN
-      - GOAL_ONE_LINE
-      - GOAL_1
-      - GOAL_2
-      - GOAL_3
-      - PERIOD
-      - PHASES
-      - DEV_FORM
-      - RESOLUTION
-      - ENVIRONMENT
-      - INTEGRATIONS
-      - REQ_SOURCE
-      - API_SOURCE
       - YYYY-MM-DD
       - "초기 버전 설명"
 

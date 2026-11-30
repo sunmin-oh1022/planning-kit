@@ -26,7 +26,7 @@
 ### ② `{{PROJECT_NAME}}` 류 — 화면설계서 템플릿, 프로젝트당 1회
 전부 `prototype/_template.designspec.html`에 있고, 템플릿을 도메인별로 복사할 때 채운다.
 **표기는 이중 중괄호 + 영문 대문자 스네이크**다(단일 중괄호가 아니다 — `rules/methodology/templates.md` 가 단일 진실).
-- 프로젝트 전역: `{{PROJECT_NAME}}` `{{PROJECT_NAME_EN}}` `{{GOAL_ONE_LINE}}` `{{GOAL_1~3}}` `{{PERIOD}}` `{{PHASES}}` `{{ORG}}` `{{TEAM}}` `{{AUTHOR}}` `{{DEV_FORM}}` `{{RESOLUTION}}` `{{ENVIRONMENT}}` `{{INTEGRATIONS}}` `{{REQ_SOURCE}}` `{{API_SOURCE}}` · 푸터 `{YYYY-MM-DD}`
+- 프로젝트 전역: `{{PROJECT_NAME}}` `{{ORG}}` `{{TEAM}}` `{{AUTHOR}}` `{{BRAND_HTML}}` `{{SLOGAN}}` `{{YEAR}}` · 푸터 `{YYYY-MM-DD}`
 - 화면별: `{화면명}` `{화면 목적}` `{원본ID}` `{해시}` `{역할 A/B}` `{케이스}` `{컴포넌트}` `{조건/결과}` `{실제 메시지 문구}` 등 — 이쪽은 **단일 중괄호 한글**(화면 .page 추가하며 채움)
 - 남은 자리 찾기: `bash scripts/new-domain.sh` 가 생성 직후 두 표기를 모두 훑어 출력한다.
 

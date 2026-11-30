@@ -91,6 +91,7 @@
   .foot{margin-top:6px;border-top:1px solid #ccc;padding-top:4px;color:#888;font-size:8.5px;}
   /* ===== 표지(커버) ===== */
   .cover{ padding:0; background:#FAE100; position:relative; color:#191919; overflow:hidden; }  /* 높이는 .page min-height(210mm) 따름 */
+  @media print{ .cover{ outline:2mm solid #FAE100; } }  /* PDF 빌드가 붙이는 높이 여유분(0.4~1mm)이 흰 줄로 보이지 않게 배경색으로 채움. outline 은 레이아웃·쪽 나눔에 영향 없음 */
   .cover .c-clip{ position:absolute; inset:0; overflow:hidden; }
   .cover .c-streak{ position:absolute; right:6mm; top:-14mm; width:118mm; height:42mm; background:rgba(255,255,255,.36); border-radius:60mm; transform:rotate(-46deg); transform-origin:center; }
   .cover .c-logo{ position:absolute; left:18mm; top:16mm; font-size:16px; font-weight:800; letter-spacing:-.3px; }
@@ -104,28 +105,6 @@
   .cover .c-foot-l{ position:absolute; left:20mm; bottom:15mm; font-size:12.5px; line-height:2.1; }
   .cover .c-foot-l b{ display:inline-block; width:58px; font-weight:700; }
   .cover .c-foot-r{ position:absolute; right:20mm; bottom:15mm; font-size:12.5px; }
-  /* ===== 프로젝트 개요(Summary) ===== */
-  .summary{ padding:0; position:relative; color:#191919; }
-  .summary .s-head{ display:flex; align-items:flex-start; padding:13mm 16mm 0; }
-  .summary .s-head .logo{ font-size:16px; font-weight:800; letter-spacing:-.3px; }
-  .summary .s-head .logo .ka{ color:#3b2a14; } .summary .s-head .logo .sm{ font-weight:500; color:#6a5800; font-size:12px; }
-  .summary .s-head .conf{ margin-left:auto; font-size:13px; font-weight:700; }
-  .summary .s-head .conf .slogan{ font-weight:500; margin-left:12px; }
-  .summary .s-body{ display:flex; align-items:stretch; margin-top:7mm; }
-  .summary .s-left{ width:37%; flex:none; background:#FAE100; position:relative; overflow:hidden; padding:26mm 16mm; }
-  .summary .s-left .st1{ font-size:30px; font-weight:800; position:relative; z-index:1; }
-  .summary .s-left .st2{ font-size:30px; font-weight:800; margin-top:2px; position:relative; z-index:1; }
-  .summary .s-left i{ position:absolute; display:block; }
-  .summary .s-left .f1{ width:80mm; height:80mm; right:-32mm; top:-22mm; transform:rotate(35deg); background:rgba(255,255,255,.16); }
-  .summary .s-left .f2{ width:62mm; height:62mm; left:-26mm; bottom:-22mm; transform:rotate(20deg); background:rgba(0,0,0,.045); }
-  .summary .s-right{ flex:1; padding:6mm 34mm 14mm 14mm; min-width:0; }
-  .summary .s-vline{ position:absolute; right:15mm; top:24mm; bottom:13mm; width:2px; background:#191919; }
-  .summary .row{ display:flex; margin-bottom:6mm; }
-  .summary .row .lbl{ width:62px; flex:none; text-align:right; color:#777; font-size:12px; margin-right:18px; padding-top:2px; }
-  .summary .row .val .v0{ font-size:14px; font-weight:600; }
-  .summary .row .val ul{ margin:5px 0 0; padding-left:15px; }
-  .summary .row .val li{ font-size:11px; color:#555; margin:2.5px 0; line-height:1.5; }
-  .summary .s-copy{ position:absolute; right:16mm; bottom:7mm; font-size:11px; }
   /* ===== 개정이력(Revision History) ===== */
   .revision{ color:#191919; padding:13mm 14mm; }
   .revision .rev-t{ font-size:22px; font-weight:800; margin:0 0 9mm; }
@@ -162,41 +141,6 @@
   <div class="c-foot-r">Copyright @ {{YEAR}}, {{ORG}}.</div>
 </div>
 
-<!-- ===================== 프로젝트 개요 (SUMMARY) — 내용은 docs/PRD.md 기준 ===================== -->
-<div class="page summary">
-  <div class="s-head">
-    <div class="logo">{{BRAND_HTML}}</div>
-    <div class="conf">◆ Confidential <span class="slogan">{{SLOGAN}}</span></div>
-  </div>
-  <div class="s-body">
-    <div class="s-left"><i class="f1"></i><i class="f2"></i><div class="st1">Summary</div><div class="st2">프로젝트의 개요</div></div>
-    <div class="s-right">
-      <div class="row"><div class="lbl">프로젝트명</div><div class="val"><div class="v0">{{PROJECT_NAME}} ({{PROJECT_NAME_EN}})</div></div></div>
-      <div class="row"><div class="lbl">목표</div><div class="val">
-        <div class="v0">{{GOAL_ONE_LINE}}</div>
-        <ul><li>{{GOAL_1}}</li>
-        <li>{{GOAL_2}}</li>
-        <li>{{GOAL_3}}</li></ul></div></div>
-      <div class="row"><div class="lbl">개발기간</div><div class="val">
-        <div class="v0">{{PERIOD}}</div>
-        <ul><li>{{PHASES}}</li></ul></div></div>
-      <div class="row"><div class="lbl">개발기준</div><div class="val">
-        <div class="v0">개발 형태 / 기준 환경 / 연계 시스템</div>
-        <ul><li>개발형태: {{DEV_FORM}}</li>
-        <li>기준해상도: {{RESOLUTION}}</li>
-        <li>기준 환경: {{ENVIRONMENT}}</li>
-        <li>연계정보: {{INTEGRATIONS}}</li></ul></div></div>
-      <div class="row"><div class="lbl">자료연결</div><div class="val">
-        <div class="v0">기획 산출물 및 연계 자료</div>
-        <ul><li>요구사항 정의서: {{REQ_SOURCE}}</li>
-        <li>기획 문서: docs/ (PRD · glossary · POL · REQ/INDEX · IA · SCR · TC)</li>
-        <li>화면설계서: 본 문서 · 프로토타입: [{DOMAIN}] 프로토타입_v0.1.html</li>
-        <li>API/연계: {{API_SOURCE}}</li></ul></div></div>
-  </div>
-  <div class="s-vline"></div>
-  <div class="s-copy">Copyright @ {{YEAR}}, {{ORG}}.</div>
-</div>
-
 <!-- ===================== 개정이력 (REVISION HISTORY) — ★ 기획자가 직접 관리. 자동 수정·행 추가 금지 ===================== -->
 <div class="page revision">
   <div class="rev-t">Revision History <span class="bar">|</span> <span class="ko">개정이력</span></div>
@@ -208,7 +152,7 @@
   </table>
 </div>
 
-<!-- ▼ 정보구조(IA) 페이지 — docs/IA.md의 해당 도메인 테이블을 .page.ia로 삽입 (표지·개요·개정이력 다음). 예시는 [USER]/[ADMIN] 화면설계서.designspec.html 참조 ▼ -->
+<!-- ▼ 정보구조(IA) 페이지 — docs/IA.md의 해당 도메인 테이블을 .page.ia로 삽입 (표지·개정이력 다음). 예시는 [USER]/[ADMIN] 화면설계서.designspec.html 참조 ▼ -->
 <!--
 <div class="page ia">
   <div class="ia-t">Information Architecture <span class="bar">|</span> <span class="ko">정보구조(IA) · {도메인}</span></div>

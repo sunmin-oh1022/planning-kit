@@ -168,3 +168,8 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 - 옛 Releasekit Studio 를 더 이상 업데이트하지 않기로 해, `tests/verify-studio.mjs` 를 Studio Next 의 `core/scan.mjs` 로 다시 썼다. 신규 3트랙(산출물 0·기본 문서·첫 할 일·코치 기록), 업그레이드 프로젝트(REQ·POL·SCR), 구조 선언(layout) 판독을 계약 기준으로 본다.
 - 처음 돌리자 Studio Next 가 킷 예시 SCR-001·FLOW-001 을 산출물로 세는 계약 차이(§3.3)가 나왔다. Studio Next 에서 고쳤다(옛 Studio 와 같은 '채우지 않은 예시' 판정).
 - 제품 계약 §5 체크리스트에 실행 방법과 기준 변경을 적었다.
+
+## 2026-11-30 · 화면설계서 프로젝트 개요 페이지 삭제
+- 사용자 결정: 화면설계서에 프로젝트 개요(summary) 페이지를 쓰지 않는다. 템플릿에서 .summary 페이지·스타일을 지우고, 개요에만 있던 플레이스홀더 13종(PROJECT_NAME_EN·GOAL_*·PERIOD·PHASES·DEV_FORM·RESOLUTION·ENVIRONMENT·INTEGRATIONS·REQ_SOURCE·API_SOURCE)을 pack.yaml·INSTALL·SETUP 에서 뺐다. 페이지 순서 안내는 '표지 → 개정이력 → IA …'.
+- 같은 날 시도한 dkt 표지 교체와 (오해로 진행한) 개정이력 페이지 삭제는 사용자 요청으로 되돌렸다. README 의 지난 산출물 기록(10p·14p)은 그때의 사실이라 그대로.
+- 같은 날: 표지 아래 흰 줄 수정 — build-pdf.sh 가 쪽 높이에 0.4mm 여유를 붙여 노란 표지 아래가 흰 줄로 보였다. 템플릿 .cover 에 인쇄 전용 outline(2mm, 배경색)을 둘러 채움. 레이아웃·쪽 나눔 영향 없음.

@@ -18,7 +18,7 @@
 | `rules/methodology/designspec.md` | 화면설계서 방법론 진입점 (언제·어떤 순서로·어떤 규율로) |
 | `.claude/skills/designspec-version-update/` | 절차 A 실행 스킬 |
 | `.claude/skills/release-cut/` | 절차 B 실행 스킬 |
-| `prototype/_template.designspec.html` | 화면설계서 템플릿 (표지·개요·개정이력·IA·공통정의 + page1/page2 스켈레톤) |
+| `prototype/_template.designspec.html` | 화면설계서 템플릿 (표지·개정이력·IA·공통정의 + page1/page2 스켈레톤) |
 | `prototype/build-all.sh` · `build-pdf.sh` | HTML → PDF 빌드 |
 | `prototype/designspec-guide.md` | 제작 컨벤션 단일 진실 |
 | `prototype/README.md` | 파일명·버전 매핑, 화면 크기 정책 |

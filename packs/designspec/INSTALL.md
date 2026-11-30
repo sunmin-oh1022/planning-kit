@@ -30,13 +30,9 @@ bash scripts/check-docs.sh
 
 | 플레이스홀더 | 넣을 값 |
 | --- | --- |
-| `{{PROJECT_NAME}}` / `{{PROJECT_NAME_EN}}` | 프로젝트명 (국문 / 영문) |
+| `{{PROJECT_NAME}}` | 프로젝트명 (표지 제목) |
 | `{{TEAM}}` / `{{AUTHOR}}` | 팀명 / 작성자 |
 | `{{BRAND_HTML}}` / `{{ORG}}` / `{{YEAR}}` / `{{SLOGAN}}` | 표지 브랜드 표기 · 조직명 · 연도 · 슬로건 |
-| `{{GOAL_ONE_LINE}}` / `{{GOAL_1~3}}` | 목표 한 줄 + 세부 3개 |
-| `{{PERIOD}}` / `{{PHASES}}` | 개발 기간 · 단계 |
-| `{{DEV_FORM}}` / `{{RESOLUTION}}` / `{{ENVIRONMENT}}` / `{{INTEGRATIONS}}` | 개발 형태 · 기준 해상도 · 환경 · 연계 시스템 |
-| `{{REQ_SOURCE}}` / `{{API_SOURCE}}` | 요구사항 출처 · API 연계 출처 |
 | `{{YYYY-MM-DD}}` / `{{초기 버전 설명}}` | 개정이력 첫 행 |
 
 잔여 확인:
