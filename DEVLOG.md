@@ -173,3 +173,7 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 - 사용자 결정: 화면설계서에 프로젝트 개요(summary) 페이지를 쓰지 않는다. 템플릿에서 .summary 페이지·스타일을 지우고, 개요에만 있던 플레이스홀더 13종(PROJECT_NAME_EN·GOAL_*·PERIOD·PHASES·DEV_FORM·RESOLUTION·ENVIRONMENT·INTEGRATIONS·REQ_SOURCE·API_SOURCE)을 pack.yaml·INSTALL·SETUP 에서 뺐다. 페이지 순서 안내는 '표지 → 개정이력 → IA …'.
 - 같은 날 시도한 dkt 표지 교체와 (오해로 진행한) 개정이력 페이지 삭제는 사용자 요청으로 되돌렸다. README 의 지난 산출물 기록(10p·14p)은 그때의 사실이라 그대로.
 - 같은 날: 표지 아래 흰 줄 수정 — build-pdf.sh 가 쪽 높이에 0.4mm 여유를 붙여 노란 표지 아래가 흰 줄로 보였다. 템플릿 .cover 에 인쇄 전용 outline(2mm, 배경색)을 둘러 채움. 레이아웃·쪽 나눔 영향 없음.
+
+### 2026-11-30 · 1.4.3 릴리스
+- 화면설계서 개요 페이지 삭제·표지 흰 줄 수정(f6605fe)을 1.4.3 으로 묶었다. 제품 계약 영향 없음(designspec 템플릿·안내만).
+- 패키지 168개 파일(RELEASE-1.4.3.md 추가), `dist/planning-kit-1.4.3.plugin` SHA256 a43970fe861382ffbbbadd899659b43626c577b1cc77ef2404b5fc029f1d8958. 패키지 안 설치기로 1.4.2 업그레이드 34개 보존·신규 3트랙 통과, 업그레이드 후 템플릿에 개요 페이지 없음.

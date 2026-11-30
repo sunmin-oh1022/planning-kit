@@ -3,7 +3,7 @@
 Claude를 **기획 코치**로 만드는 플러그인. 설치하면 "기획 시작하자"라는 말 한마디로 프로젝트 폴더에 기획 문서 체계가 세팅되고, 이후 요구사항 정리 → 화면 확인 → 화면설계서 산출까지 코치와 대화하며 진행합니다.
 
 > 사용자-facing 제품명은 **Planning Kit**. 기존 설치 호환성을 위해 매니페스트·파일·JSON의 기술 ID `planning-kit`은 유지합니다.
-> 현재 버전은 **1.4.2**입니다. Releasekit Studio 외부 계약과 릴리스별 영향도 체크리스트는 패키지의 `docs/PRODUCT-CONTRACT.md`와 [소스 저장소의 제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
+> 현재 버전은 **1.4.3**입니다. Releasekit Studio 외부 계약과 릴리스별 영향도 체크리스트는 패키지의 `docs/PRODUCT-CONTRACT.md`와 [소스 저장소의 제품 계약](https://github.com/sunmin-oh1022/planning-kit/blob/main/docs/PRODUCT-CONTRACT.md)을 따릅니다.
 
 ## 사용법
 
@@ -273,3 +273,7 @@ find . -path ./.git -prune -o -print | LC_ALL=C grep -n '[^ -~]' && echo "비ASC
 ## v1.4.2 — 제품명 통일과 인덱스 생성기 수정
 
 사용자에게 보이는 이름을 Planning Kit 으로 통일했습니다(기술 ID·설치 파일명은 그대로). 도메인 우선 구조에서 `build-index.sh` 가 프로젝트 양식의 목차 표를 킷 표로 덮어쓰던 문제를 고쳐, 이제 킷 양식 표만 다시 그립니다. 상세는 [변경 내역](../docs/RELEASE-1.4.2.md)을 참조하세요.
+
+## v1.4.3 — 화면설계서 개요 페이지 삭제와 표지 흰 줄 수정
+
+화면설계서 템플릿에서 프로젝트 개요(summary) 페이지와 개요에만 쓰던 채울 자리(목표·기간·연계 등)를 뺐습니다. 앞부분은 표지 → 개정이력 → IA 순서입니다. PDF 빌드에서 노란 표지 아래에 생기던 흰 줄도 고쳤습니다. 이미 만든 화면설계서는 바뀌지 않습니다. 상세는 [변경 내역](../docs/RELEASE-1.4.3.md)을 참조하세요.
