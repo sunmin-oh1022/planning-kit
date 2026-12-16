@@ -1,0 +1,23 @@
+{
+  "scale": 2,
+  "max_width": 1600,
+  "mosaic_block": 10,
+  "jobs": [
+    {
+      "page": "members",
+      "source": "screenshots/03_members.jpg",
+      "image": "captures/members.png",
+      "crop": [270, 120, 1410, 760],
+      "redact": [
+        [1135, 130, 1350, 158],
+        [310, 300, 520, 520]
+      ],
+      "marks": [
+        {
+          "number": 1,
+          "box": [1240, 140, 1330, 176]
+        }
+      ]
+    }
+  ]
+}

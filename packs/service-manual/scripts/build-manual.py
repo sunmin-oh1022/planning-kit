@@ -3,6 +3,7 @@
 import argparse, hashlib, html, json, shutil
 from pathlib import Path
 
+RESERVED_IDS={'cover','contents','search','result','closing'}
 def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def local(root, name):
  p=(root/name).resolve()
@@ -15,10 +16,13 @@ def validate(c, root):
   if not c.get(field): errors.append('Missing '+field)
  if not c.get('pages'): errors.append('No pages')
  if c.get('cover_layout','default') not in ('default','text','product'): errors.append('Invalid cover layout')
+ closing=c.get('closing')
+ if closing not in (None,False,True) and not (isinstance(closing,dict) and isinstance(closing.get('title','감사합니다'),str) and closing.get('title','감사합니다').strip()): errors.append('Invalid closing page')
  if c.get('cover_layout')=='product' and c.get('cover_page_id') and c['cover_page_id'] not in {p.get('id') for p in c.get('pages',[])}: errors.append('Unknown cover page ID')
  for p in c.get('pages',[]):
   pid=p.get('id','')
   if not pid or any(x not in 'abcdefghijklmnopqrstuvwxyz0123456789-' for x in pid) or pid in ids: errors.append('Invalid/duplicate page id: '+pid)
+  if pid in RESERVED_IDS: errors.append('Reserved page id (toolbar/cover/closing): '+pid)
   ids.add(pid)
   if not p.get('title') or not p.get('path'): errors.append(pid+': missing title/path')
   if p.get('layout','standard') not in ('standard','balanced'): errors.append(pid+': invalid layout')
@@ -53,7 +57,7 @@ def validate(c, root):
  item_ids=[x['id'] for x in inventory]
  if len(set(item_ids))!=len(item_ids): errors.append('Duplicate inventory IDs')
  for item in inventory:
-  if not item.get('source') or not item.get('selector'): errors.append(item['id']+': missing source/selector')
+  if not item.get('source') or not (item.get('selector') or item.get('region')): errors.append(item['id']+': missing source/selector (or region for screenshot evidence)')
   elif not local(root,item['source']).is_file(): errors.append(item['id']+': missing inventory source')
   if item['id'] not in covered and not item.get('exclusion_reason'): errors.append('Uncovered: '+item['id'])
  for cid in covered-set(item_ids): errors.append('Unknown coverage ID: '+cid)
@@ -67,7 +71,9 @@ def build(config, out):
  kit=Path(__file__).resolve().parent.parent/'manual-kit'
  for name in ('manual.css','manual.js'): shutil.copy2(kit/name,out/name)
  e=lambda s:html.escape(str(s),quote=True)
- footer=lambda n:f'<footer>{e(c["service"])} · {e(c["console"])}<span>{n:02} / {len(c["pages"])+1:02}</span></footer>'
+ closing=c.get('closing'); closing={} if closing is True else (closing or None)
+ total=len(c['pages'])+1+(1 if closing is not None else 0)
+ footer=lambda n:f'<footer>{e(c["service"])} · {e(c["console"])}<span>{n:02} / {total:02}</span></footer>'
  header=f'<div class="brand">{e(c.get("brand_label", c["service"] + " / " + c["console"]))}</div>'
  summary=c.get("cover_summary") or " · ".join(dict.fromkeys(p.get("group","이용 안내") for p in c["pages"]))
  parts=[f'<section class="page cover" id="cover">{header}<div class="cover-body"><p class="kicker">{e(c["service"])}</p><h1>{e(c["console"])} 이용 가이드</h1><div class="cover-rule"></div><p class="cover-summary">{e(summary)}</p></div>{footer(1)}</section>']
@@ -77,11 +83,11 @@ def build(config, out):
   cover_src=local(root,cover_shot['image']); cover_dest='assets/cover-screen'+cover_src.suffix
   shutil.copy2(cover_src,out/cover_dest)
   intro=c.get('cover_intro','')
-  parts[0]=f'<section class="page cover product-cover" id="cover"><div class="product-cover-grid"><div class="product-cover-copy"><p class="cover-eyebrow">서비스 이용 가이드</p><h1>{e(c["service"])}</h1><div class="cover-rule"></div><p class="cover-intro">{e(intro)}</p><p class="cover-summary">{e(summary)}</p><a class="cover-cta" href="#contents">이용 항목 살펴보기 <span aria-hidden="true">↓</span></a></div><figure class="cover-product-screen"><img src="{cover_dest}" alt="{e(cover_page["title"])}"><figcaption>{e(c.get("cover_caption",cover_page["title"]))}</figcaption></figure></div><footer><span>서비스 이용 가이드 · {e(c["console"])}</span><span>01 / {len(c["pages"])+1:02}</span></footer></section>'
+  parts[0]=f'<section class="page cover product-cover" id="cover"><div class="product-cover-grid"><div class="product-cover-copy"><p class="cover-eyebrow">서비스 이용 가이드</p><h1>{e(c["service"])}</h1><div class="cover-rule"></div><p class="cover-intro">{e(intro)}</p><p class="cover-summary">{e(summary)}</p><a class="cover-cta" href="#contents">이용 항목 살펴보기 <span aria-hidden="true">↓</span></a></div><figure class="cover-product-screen"><img src="{cover_dest}" alt="{e(cover_page["title"])}"><figcaption>{e(c.get("cover_caption",cover_page["title"]))}</figcaption></figure></div><footer><span>서비스 이용 가이드 · {e(c["console"])}</span><span>01 / {total:02}</span></footer></section>'
  if c.get('cover_layout') == 'text':
   intro_html=f'<p class="cover-intro">{e(c["cover_intro"])}</p>' if c.get('cover_intro') else ''
   cta_html='<a class="cover-cta" href="#contents">이용 항목 살펴보기 <span aria-hidden="true">↓</span></a>' if c.get('cover_show_cta',True) else ''
-  parts[0]=f'<section class="page cover text-cover" id="cover"><div class="text-cover-body"><p class="cover-eyebrow">서비스 이용 가이드</p><h1>{e(c["service"])}</h1><div class="cover-rule"></div>{intro_html}<p class="cover-summary">{e(summary)}</p>{cta_html}</div><footer><span>서비스 이용 가이드 · {e(c["console"])}</span><span>01 / {len(c["pages"])+1:02}</span></footer></section>'
+  parts[0]=f'<section class="page cover text-cover" id="cover"><div class="text-cover-body"><p class="cover-eyebrow">서비스 이용 가이드</p><h1>{e(c["service"])}</h1><div class="cover-rule"></div>{intro_html}<p class="cover-summary">{e(summary)}</p>{cta_html}</div><footer><span>서비스 이용 가이드 · {e(c["console"])}</span><span>01 / {total:02}</span></footer></section>'
  groups={}
  for i,p in enumerate(c['pages'],2):
   groups.setdefault(p.get('group','이용 안내'),[]).append(p)
@@ -94,6 +100,9 @@ def build(config, out):
   notes=''.join(f'<aside>{e(x)}</aside>' for x in p.get('notes',[]))
   layout_class=' layout-balanced' if p.get('layout')=='balanced' else ''
   parts.append(f'<section class="page instruction{layout_class}" id="{e(p["id"])}">{header}<h1>{e(p["title"])}</h1><div class="path"><span class="path-label">{e("안내 범위" if p.get("page_type") == "service" else "메뉴 위치")}</span><span class="path-value">{e(p["path"])}</span></div><div class="body"><div class="visual count-{len(shots)}">'+ '<div class="arrow">↓ 이어서 확인</div>'.join(shots)+f'</div><div class="copy">{steps}{notes}</div></div>{footer(i)}</section>')
+ if closing is not None:
+  message=f'<p class="cover-summary">{e(closing["message"])}</p>' if closing.get('message') else ''
+  parts.append(f'<section class="page cover closing" id="closing">{header}<div class="cover-body"><p class="kicker">{e(c["console"])} 이용 가이드</p><h1>{e(closing.get("title","감사합니다"))}</h1><div class="cover-rule"></div>{message}</div>{footer(total)}</section>')
  def nav_title(page, group):
   title=page.get('nav_title') or page['title']
   prefix=group+' — '
@@ -110,7 +119,7 @@ def build(config, out):
  css=':root{'+''.join('--'+k+':'+v+';' for k,v in settings.items())+'}'
  (out/'theme.css').write_text(css)
  (out/'index.html').write_text('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(c['console'])+' 이용 가이드</title><link rel="stylesheet" href="manual.css"><link rel="stylesheet" href="theme.css"><body><div class="toolbar">'+selection+'<a href="#contents">목차</a><label for="search">검색</label><input type="search" id="search" placeholder="버튼·기능 검색"><span id="result" role="status"></span><button onclick="window.print()">인쇄 / PDF 저장</button></div><main>'+parts[0]+'<nav id="contents" aria-label="목차">'+nav+'</nav>'+''.join(parts[1:])+'</main><script src="manual.js"></script></body></html>')
- (out/'build.json').write_text(json.dumps({'version':c['version'],'config_sha256':digest(config),'sources':[{k:s[k] for k in ('source','source_sha256','image','image_sha256','capture_id')} for p in c['pages'] for s in p['screenshots']],'pages':len(c['pages'])+1,'coverage':'Declared inventory only; human review required','files':{str(f.relative_to(out)):digest(f) for f in out.rglob('*') if f.is_file()}},ensure_ascii=False,indent=2))
+ (out/'build.json').write_text(json.dumps({'version':c['version'],'config_sha256':digest(config),'sources':[{k:s[k] for k in ('source','source_sha256','image','image_sha256','capture_id')} for p in c['pages'] for s in p['screenshots']],'pages':total,'coverage':'Declared inventory only; human review required','files':{str(f.relative_to(out)):digest(f) for f in out.rglob('*') if f.is_file()}},ensure_ascii=False,indent=2))
  return len(parts)
 
 if __name__=='__main__':

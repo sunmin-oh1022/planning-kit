@@ -71,4 +71,75 @@ class ManualTests(unittest.TestCase):
    if file.is_file():self.assertEqual(file.read_bytes(),(self.root/'second'/file.relative_to(self.root/'out')).read_bytes())
  def test_product_cover_does_not_break_badges(self):
   subprocess.run(['node',str(ROOT/'tests/manual-runtime-smoke.cjs'),str(ROOT/'packs/service-manual/manual-kit/manual.js')],check=True,capture_output=True,text=True)
+def load_script(name):
+ s=importlib.util.spec_from_file_location(name.replace('-','_'),ROOT/'packs/service-manual/scripts'/f'{name}.py');mod=importlib.util.module_from_spec(s);s.loader.exec_module(mod);return mod
+prep=load_script('prepare-screenshots');bund=load_script('bundle-manual')
+try:
+ from PIL import Image
+except ImportError:
+ Image=None
+class ManualV11Tests(unittest.TestCase):
+ """1.1.0: closing page, reserved ids, screenshot inventory, single-file bundle."""
+ setUp=ManualTests.setUp;tearDown=ManualTests.tearDown;render=ManualTests.render
+ def test_reserved_page_id(self):
+  self.c['pages'][0]['id']='contents';self.assertTrue(any('Reserved page id' in e for e in m.validate(self.c,self.root)))
+ def test_closing_page(self):
+  self.c['closing']={'title':'감사합니다 <끝>','message':'문의는 담당자에게'};html=self.render()
+  self.assertLess(html.rindex('id="members"'),html.index('id="closing"'));self.assertIn('감사합니다 &lt;끝&gt;',html);self.assertIn('03 / 03',html);self.assertIn('01 / 03',html) if 'text-cover' in html else self.assertIn('02 / 03',html)
+  self.assertNotIn('href="#closing"',html)
+ def test_closing_true_uses_default_title(self):
+  self.c['closing']=True;self.assertIn('<h1>감사합니다</h1>',self.render())
+ def test_closing_invalid(self):
+  self.c['closing']={'title':' '};self.assertIn('Invalid closing page',m.validate(self.c,self.root))
+ def test_no_closing_by_default(self):
+  self.assertNotIn('id="closing"',self.render())
+ def test_inventory_region_for_screenshot_evidence(self):
+  item=self.c['inventory'][0];item.pop('selector');self.assertTrue(any('missing source/selector' in e for e in m.validate(self.c,self.root)))
+  item['region']='상단 오른쪽 초대 버튼';self.assertEqual(m.validate(self.c,self.root),[])
+ def test_bundle_single_file(self):
+  self.render();dest=self.root/'deliver/guide.html';counts=bund.bundle(self.root/'out',dest);html=dest.read_text()
+  self.assertEqual((counts['css'],counts['js'],counts['img']),(2,1,1));self.assertIn('src="data:image/png;base64,',html);self.assertNotIn('href="manual.css"',html);self.assertNotIn('src="assets/',html)
+  self.assertRaises(ValueError,bund.bundle,self.root/'out',dest)
+@unittest.skipIf(Image is None,'Pillow not installed')
+class PrepareScreenshotTests(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);(self.root/'shots').mkdir()
+  img=Image.new('RGB',(400,300),'white')
+  for x in range(60,160):
+   for y in range(40,80):img.putpixel((x,y),((x*37)%256,(y*53)%256,(x*y)%256))
+  img.save(self.root/'shots/a.png');self.src_hash=m.digest(self.root/'shots/a.png')
+  c=json.loads((ROOT/'packs/service-manual/manual-kit/config.example.json').read_text());c['inventory'][0]={'id':'invite','source':'shots/a.png','region':'초대 버튼'}
+  (self.root/'config.json').write_text(json.dumps(c,ensure_ascii=False))
+  self.plan={'scale':2,'jobs':[{'page':'members','source':'shots/a.png','image':'captures/members.png','crop':[20,10,180,140],'redact':[[30,20,80,40]],'marks':[{'number':1,'box':[100,50,140,70]}]}]}
+ def tearDown(self):self.tmp.cleanup()
+ def run_plan(self,out='prepared.json'):
+  (self.root/'plan.json').write_text(json.dumps(self.plan));return prep.prepare(self.root/'config.json',self.root/'plan.json',Path(out))
+ def test_prepare_crops_masks_and_marks(self):
+  self.run_plan();c=json.loads((self.root/'prepared.json').read_text());shot=c['pages'][0]['screenshots'][0]
+  self.assertEqual(shot['marks'],[{'number':1,'x':0.5,'y':0.3077,'w':0.25,'h':0.1538}]);self.assertEqual(shot['source_sha256'],self.src_hash);self.assertEqual(m.digest(self.root/'shots/a.png'),self.src_hash)
+  colors=lambda im:len(im.getcolors(1<<20))
+  with Image.open(self.root/'captures/members.png') as out,Image.open(self.root/'shots/a.png') as src:
+   self.assertEqual(out.size,(320,260));self.assertLess(colors(out.crop((20,20,120,60))),colors(src.crop((60,40,160,80))))
+  self.assertEqual(m.validate(c,self.root),[])
+ def test_point_mark_and_max_width(self):
+  self.plan['max_width']=160;self.plan['jobs'][0]['marks']=[{'number':1,'point':[100,75]}];self.run_plan()
+  shot=json.loads((self.root/'prepared.json').read_text())['pages'][0]['screenshots'][0];self.assertEqual((shot['marks'][0]['w'],shot['marks'][0]['h']),(0,0));
+  with Image.open(self.root/'captures/members.png') as out:self.assertEqual(out.size,(160,130))
+ def test_rejects_bad_coordinates(self):
+  job=self.plan['jobs'][0];job['marks'][0]['box']=[150,120,190,145];job['redact']=[[300,200,320,210]]
+  with self.assertRaises(ValueError) as cm:self.run_plan()
+  self.assertIn('outside the crop',str(cm.exception));self.assertIn('does not touch the crop',str(cm.exception));self.assertFalse((self.root/'captures/members.png').exists())
+ def test_rejects_crop_beyond_source_and_bad_numbers(self):
+  job=self.plan['jobs'][0];job['crop']=[0,0,250,140];job['marks'].append({'number':3,'point':[30,30]})
+  with self.assertRaises(ValueError) as cm:self.run_plan()
+  self.assertIn('crop outside source',str(cm.exception));self.assertIn('1..n',str(cm.exception))
+ def test_never_overwrites(self):
+  self.run_plan();self.assertRaises(ValueError,self.run_plan)
+  self.assertRaises(ValueError,self.run_plan,'other.json')
+ def test_audit_reports_duplicates_and_odd_width(self):
+  import shutil,io,contextlib
+  shutil.copy(self.root/'shots/a.png',self.root/'shots/b.png');Image.new('RGB',(120,80)).save(self.root/'shots/c_partial.png')
+  buf=io.StringIO()
+  with contextlib.redirect_stdout(buf):prep.audit(self.root/'shots')
+  out=buf.getvalue();self.assertIn('same bytes as a.png',out);self.assertIn('c_partial.png',out.split('different width')[0].splitlines()[-1])
 if __name__=='__main__':unittest.main()

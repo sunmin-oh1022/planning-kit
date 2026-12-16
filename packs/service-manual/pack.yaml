@@ -1,5 +1,5 @@
 name: service-manual
-version: 1.0.0
+version: 1.1.0
 description: 실제 화면 기반 서비스 매뉴얼 작성·캡처·검증 선택팩
 files:
   - src: manual-kit/README.md
@@ -10,6 +10,8 @@ files:
     dst: manual-kit/config.example.json
   - src: manual-kit/capture-plan.example.json
     dst: manual-kit/capture-plan.example.json
+  - src: manual-kit/screenshot-plan.example.json
+    dst: manual-kit/screenshot-plan.example.json
   - src: manual-kit/manual.css
     dst: manual-kit/manual.css
   - src: .claude/skills/service-manual/SKILL.md
@@ -20,6 +22,10 @@ files:
     dst: scripts/capture-manual.cjs
   - src: scripts/build-manual.py
     dst: scripts/build-manual.py
+  - src: scripts/prepare-screenshots.py
+    dst: scripts/prepare-screenshots.py
+  - src: scripts/bundle-manual.py
+    dst: scripts/bundle-manual.py
   - src: rules/methodology/service-manual.md
     dst: rules/methodology/service-manual.md
 inject:

@@ -177,3 +177,12 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 ### 2026-11-30 · 1.4.3 릴리스
 - 화면설계서 개요 페이지 삭제·표지 흰 줄 수정(f6605fe)을 1.4.3 으로 묶었다. 제품 계약 영향 없음(designspec 템플릿·안내만).
 - 패키지 168개 파일(RELEASE-1.4.3.md 추가), `dist/planning-kit-1.4.3.plugin` SHA256 a43970fe861382ffbbbadd899659b43626c577b1cc77ef2404b5fc029f1d8958. 패키지 안 설치기로 1.4.2 업그레이드 34개 보존·신규 3트랙 통과, 업그레이드 후 템플릿에 개요 페이지 없음.
+
+## 2026-12-16 · service-manual 팩 1.1.0 — 받은 스크린샷으로 작성
+- 계기: 실제 프로젝트에서 사용자·관리자 콘솔 매뉴얼 2권을 '담당자가 개발 서버에서 찍어 준 캡처'로 만든 방식을 팩에 되돌려 넣음(사용자 요청 · 기존 팩 보강 선택).
+- `scripts/prepare-screenshots.py` 신규: 받은 캡처를 1배율 좌표로 자르기·모자이크(자르기 전)·배지(box/point)→0~1 marks, 원본 해시·capture_id 기록한 새 config 생성. `--audit` 로 중복 바이트·폭이 다른(일부만 잘린) 파일 사전 점검. Pillow 필요(빌드기는 표준 라이브러리 유지). 원본·기존 출력 덮어쓰기 거부, 자른 범위 밖 mark·닿지 않는 redact·번호 불연속은 오류.
+- `scripts/bundle-manual.py` 신규: 빌드 결과를 CSS·JS·이미지 내장 단일 HTML로 묶음(전달용 사본, 기존 파일 거부).
+- `build-manual.py`: `closing`(마무리 '감사합니다' 쪽, 기본 없음·목차 제외·쪽수 반영), 예약 페이지 id(cover·contents·search·result·closing) 검사, inventory `region`(selector 대신 화면 영역) 허용. `manual.js`: 크기 0 mark(point)는 점선 상자 숨김.
+- 문서: README·INSTALL·manual-kit/README 사용법, rules/methodology 에 받은 캡처 기준(개인정보 모자이크 대상·배경/경계 확인·테스트 데이터 자르기)·수정 요청 반영 시 함정(페이지 삭제 연결 문장, 제목 변경 시 nav_title, 콘솔 간 동기화)·전달 기준, SKILL.md(팩·plugin 동일) 1.4.0.
+- 검증: test_service_manual 34(기존 21 + 신규 13), 전체 91 통과, runtime smoke 통과. 실제 캡처 1장으로 audit→prepare→check→build→bundle→렌더 확인(점/상자 배지·마무리 쪽).
+- 릴리스(플러그인 버전·dist)·커밋은 하지 않음.
