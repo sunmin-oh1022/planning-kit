@@ -186,3 +186,7 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 - 문서: README·INSTALL·manual-kit/README 사용법, rules/methodology 에 받은 캡처 기준(개인정보 모자이크 대상·배경/경계 확인·테스트 데이터 자르기)·수정 요청 반영 시 함정(페이지 삭제 연결 문장, 제목 변경 시 nav_title, 콘솔 간 동기화)·전달 기준, SKILL.md(팩·plugin 동일) 1.4.0.
 - 검증: test_service_manual 34(기존 21 + 신규 13), 전체 91 통과, runtime smoke 통과. 실제 캡처 1장으로 audit→prepare→check→build→bundle→렌더 확인(점/상자 배지·마무리 쪽).
 - 릴리스(플러그인 버전·dist)·커밋은 하지 않음.
+
+### 2026-12-16 · 1.4.4 릴리스
+- service-manual 팩 1.1.0(62a34dc — 받은 스크린샷 작성·마무리 쪽·단일 파일 묶기)을 1.4.4 로 묶었다. 제품 계약 영향 없음(팩 ID·kit.json·status.json·check-docs 출력 동일, 매뉴얼 config 선택 필드만 추가).
+- 패키지 172개 파일(RELEASE-1.4.4.md·신규 스크립트 2·예시 1 추가), `dist/planning-kit-1.4.4.plugin` SHA256 33df918ef55f207dc3af3aaa140d8e7e64d4c7e84cf9d46999c5e13735cc5b70. 패키지 안 설치기로 1.4.3 업그레이드 34개 보존·신규 3트랙 통과. 1.4.3 으로 설치한 service-manual 팩을 1.4.4 로 재설치 시 사용자 config 보존·신규 스크립트 설치·SKILL/작성 기준 갱신 확인.
