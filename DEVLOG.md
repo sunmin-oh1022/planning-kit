@@ -209,3 +209,7 @@ Codex plugin add로 1.3.0 설치·활성화, 설치 파일 161개와 후보 패�
 - 전체 108 tests 통과(신규 17: build-guard 9, pagenum 8). `build-plugin --check` 178개 파일. `verify-upgrade.py` 1.4.4 → 1.5.0 사용자 파일 34개 보존·신규 3트랙 ALL GREEN. 업그레이드본은 훅 파일은 들어오고 settings 등록은 안 됨(안내대로), 제거 후 재설치하면 등록됨을 확인. 설치본에서 담당 등록 → 다른 세션 빌드 차단(exit 2)·담당 세션 통과·해제 확인.
 - 확인하지 못한 것: 훅이 받는 `session_id` 와 `build-owner.sh` 가 쓰는 `CLAUDE_CODE_SESSION_ID` 가 같은 값인지는 운영 프로젝트의 사용 실적에 기대며 이번에 실제 두 세션으로 재현하지 않았다. Cowork 처럼 이 환경 변수가 없는 곳에서는 `claim` 이 등록을 거절한다.
 - 패키징(dist)·커밋은 하지 않음.
+
+### 2026-12-29 · 1.5.0 릴리스
+- 여러 세션 빌드 가드·화면설계서 쪽 번호·동기화 기록(9b30b95 — automation-hooks 1.1.0, designspec 1.2.0, core 규칙)을 1.5.0 으로 묶었다. 제품 계약 영향 없음(팩 ID·kit.json·status.json·check-docs 출력 동일).
+- 패키지 178개 파일(RELEASE-1.5.0.md·훅 1·설정 1·스크립트 2·규칙 문서 1 추가), `dist/planning-kit-1.5.0.plugin` SHA256 1ee6c982b9e562ae5387789a3601a727e1e82560d6d8b05f31e032204f5cab50. 패키지 안 설치기로 1.4.4 업그레이드 34개 보존·신규 3트랙 통과, 신규 설치본에 빌드 가드 훅·쪽 번호 도구 설치 확인. 전체 108 tests 통과.
