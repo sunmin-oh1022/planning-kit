@@ -1,6 +1,6 @@
 name: automation-hooks
-version: 1.0.0
-description: 위험 동작 차단(PreToolUse) · 편집 직후 정합성 자동 검증(PostToolUse) · 종료 시 DEVLOG 유도(Stop) 3종 훅
+version: 1.1.0
+description: 위험 동작 차단 · 여러 세션 빌드 가드(PreToolUse) · 편집 직후 정합성 자동 검증(PostToolUse) · 종료 시 DEVLOG 유도(Stop) 4종 훅
 authors: [ria.sunmin]
 recommends:
   designspec: ">=1.0"  # pre-danger-guard가 designspec의 형상관리 불변식(동결본·.baseline/) 을 검사. designspec 팩 없어도 동작하나 실효 최대는 designspec과 함께.
@@ -15,6 +15,16 @@ files:
   - src: .claude/hooks/stop-devlog.py
     dst: .claude/hooks/stop-devlog.py
     mode: "755"
+  - src: .claude/hooks/build-guard.py
+    dst: .claude/hooks/build-guard.py
+    mode: "755"
+  - src: .claude/build-guard.json
+    dst: .claude/build-guard.json
+  - src: scripts/build-owner.sh
+    dst: scripts/build-owner.sh
+    mode: "755"
+  - src: rules/methodology/parallel-sessions.md
+    dst: rules/methodology/parallel-sessions.md
 
 # settings.json 은 병합 필요 — kit-install 이 기존 파일 있으면 hooks 키만 병합
 merge:
@@ -24,13 +34,19 @@ merge:
 
 inject:
   - target: CLAUDE.md
+    slot: rule-index
+    lines:
+      - "- **여러 세션이 한 폴더에서 동시에 작업할 때 → `rules/methodology/parallel-sessions.md`** (원본만 고치고 빌드는 담당 한 세션이)"
+  - target: CLAUDE.md
     slot: hooks
     lines:
       - "- **PreToolUse — 위험 동작 차단**(`pre-danger-guard.py`): 버전 라벨 블랭킷 치환(`sed …/g`) · 동결본 `_vX.Y.{html,pdf}` 변경 · `.baseline/` 직접 손질 · 광범위 `rm -rf` 를 막는다. `release-cut.sh` 경유는 통과."
+      - "- **PreToolUse — 여러 세션 빌드 가드**(`build-guard.py`): 빌드 담당(`bash scripts/build-owner.sh claim`)이 등록돼 있으면 다른 세션의 빌드 실행을 막는다. 막을 명령은 `.claude/build-guard.json`. 등록이 없으면 아무것도 막지 않는다."
       - "- **PostToolUse — 정합성 자동 검증**(`post-edit-check.py`): `docs/**.md` · 라이브 `prototype/**.designspec.html` 편집 직후 `scripts/check-docs.sh` 실행. FAIL 시 경고만 surface(흐름은 막지 않음)."
       - "- **Stop — DEVLOG 유도**(`stop-devlog.py`): 문서를 편집한 세션인데 `DEVLOG.md` 에 오늘 항목이 없으면 한 번 막고 작성을 유도한다."
 
 uninstall:
   - "files 목록의 dst 삭제"
-  - ".claude/settings.json 의 hooks 키에서 3개 항목 제거 (다른 키 보존)"
-  - "CLAUDE.md PACK-SLOT:hooks 에 주입된 3줄 제거"
+  - ".claude/settings.json 의 hooks 키에서 병합한 항목 제거 (다른 키 보존)"
+  - "CLAUDE.md PACK-SLOT:hooks · PACK-SLOT:rule-index 에 주입된 줄 제거"
+  - ".claude/build-owner(등록 파일)와 빌드 대기열은 프로젝트의 임시 상태라 지우지 않는다"

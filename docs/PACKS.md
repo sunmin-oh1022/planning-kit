@@ -10,7 +10,7 @@
 - `rules/methodology/change-management.md` · `designspec.md`
 - `.claude/skills/release-cut/` · `.claude/skills/designspec-version-update/`
 - `prototype/` (템플릿·build-*.sh·화면설계서-가이드.md)
-- `scripts/release-cut.sh`
+- `scripts/release-cut.sh` · `scripts/designspec-pagenum.py`(쪽 번호 넣기·확인, 1.2.0~)
 
 **주입 슬롯** (core 파일에 다음이 추가됨)
 - `CLAUDE.md` → `PACK-SLOT:rule-index`에 designspec.md 링크 추가
@@ -62,14 +62,16 @@
 
 ## automation-hooks
 
-**목적** — 위험 동작 차단·자동 정합성 검증·DEVLOG 유도를 훅으로 강제.
+**목적** — 위험 동작 차단·여러 세션 빌드 가드·자동 정합성 검증·DEVLOG 유도를 훅으로 강제.
 
 **설치되는 것**
-- `.claude/hooks/pre-danger-guard.py` · `post-edit-check.py` · `stop-devlog.py`
+- `.claude/hooks/pre-danger-guard.py` · `post-edit-check.py` · `stop-devlog.py` · `build-guard.py`(1.1.0~)
+- `.claude/build-guard.json`(막을 빌드 명령) · `scripts/build-owner.sh`(빌드 담당 등록) · `rules/methodology/parallel-sessions.md` (1.1.0~)
 - `.claude/settings.json`에 훅 배선 (기존 파일 있으면 병합)
 
 **주입 슬롯**
-- `CLAUDE.md` → `PACK-SLOT:hooks`에 훅 3종 설명 추가
+- `CLAUDE.md` → `PACK-SLOT:hooks`에 훅 4종 설명 추가
+- `CLAUDE.md` → `PACK-SLOT:rule-index`에 parallel-sessions.md 링크 추가
 
 **주의** — `pre-danger-guard.py`는 designspec 팩의 형상관리 불변식(동결본·`.baseline/` 보호)을 검사. designspec 팩이 없어도 동작하지만 실효성은 designspec 팩과 함께일 때 최대.
 

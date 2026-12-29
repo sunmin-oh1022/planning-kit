@@ -16,8 +16,9 @@ description: 업데이트된 프로토타입을 근거로 화면설계서 버전
    - 용어 일괄 치환은 `glossary`·`_labels` 기준.
    - 정책 → `POL`, 요건 → **기존 REQ 본문 보강**(신규 REQ ID 남발 금지), 화면 구조 → `IA`·`SCR`, 흐름 → `FLOW`, 용어 → `glossary`.
 2. **정합성 검증** — `bash scripts/check-docs.sh` ALL GREEN(종료코드 0). REQ↔INDEX·TC 추적 끊기면 고치고 재검증.
+2.5 **동기화 기록** — 근거(프로토타입 커밋·'알려진 미반영' 줄)별로 반영 결과를 `docs/SSOT-SYNC-YYYY-MM-DD.md` 에 남긴다. 형식은 `rules/methodology/templates.md` '⑤ 동기화 기록'.
 3. **갱신된 docs 분석** — 바뀐 REQ/IA/POL/SCR/glossary를 근거로 화면설계서 변경점(화면별 mockup·정의·IA·권한표·용어)을 도출.
-4. **화면설계서 갱신 → PDF 빌드** — docs를 단일 진실로 designspec의 mockup·정의·IA·권한표·용어를 갱신하고 `bash prototype/build-all.sh vX.Y` 로 PDF 생성. 제작 컨벤션은 `rules/methodology/designspec.md` / `prototype/designspec-guide.md`.
+4. **화면설계서 갱신 → PDF 빌드** — docs를 단일 진실로 designspec의 mockup·정의·IA·권한표·용어를 갱신하고, 쪽을 넣거나 뺐으면 `python3 scripts/designspec-pagenum.py` 로 쪽 번호를 다시 매긴 뒤 `bash prototype/build-all.sh vX.Y` 로 PDF 생성. 제작 컨벤션은 `rules/methodology/designspec.md` / `prototype/designspec-guide.md`.
 5. **버전·개정 이력** — 버전 칩·푸터·프로토타입/PDF 참조를 vX.Y로 갱신. **개정 이력 표 행은 기획자가 관리** — 자동 추가 금지(명시 승인 시만).
 
 ## 완료 체크리스트

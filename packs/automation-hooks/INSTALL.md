@@ -19,6 +19,18 @@ python3 /path/to/planning-kit/kit/tools/kit-install pack automation-hooks <proje
 - 새 Claude Code 세션 시작 → 훅 로드 (오류 없이 시작되면 OK)
 - `sed 's/v0.1/v0.2/g'` 같은 위험 명령 시도 → `pre-danger-guard`가 차단
 - `docs/PRD.md` 편집 후 저장 → `post-edit-check`가 자동으로 `check-docs.sh` 실행
+- `bash scripts/build-owner.sh status` → `빌드 담당: 없음` 이 나오면 빌드 가드 준비 완료
+
+### 2. 여러 세션을 돌린다면 — 막을 빌드 명령 적기
+
+`.claude/build-guard.json` 의 `block` 에 프로젝트의 프로토타입 빌드·화면 검사 명령을 정규식으로 추가한다(기본값은 킷의 화면설계서 빌드뿐). `.gitignore` 에 `.claude/build-owner` 와 빌드 대기열(`prototype/BUILD-QUEUE.md`)을 넣는다. 혼자 작업하면 이 단계는 건너뛴다.
+
+### 3. 1.0.0 에서 올리는 경우
+
+팩을 다시 설치하면 새 파일은 들어오지만, 이미 설치된 팩의 `.claude/settings.json` 병합분과 `CLAUDE.md` 안내 줄은 보존되어 **빌드 가드가 훅으로 등록되지 않는다.** 둘 중 하나를 한다.
+
+- `kit-install uninstall automation-hooks <project-dir>` 뒤 다시 `kit-install pack automation-hooks <project-dir>`
+- 또는 `.claude/settings.json` 의 `hooks.PreToolUse` 에 팩의 `.claude/settings.snippet.json` 에 있는 `build-guard.py` 항목을 손으로 추가
 
 ## 주의
 

@@ -1,0 +1,8 @@
+{
+  "block": [
+    "\\bbash\\s+[^\\s;&|]*prototype/build-(all|pdf)\\.sh",
+    "\\bpython3?\\s+(-\\S+\\s+)*[^\\s;&|]*scripts/build-designspec\\.py"
+  ],
+  "allowFlags": ["--check"],
+  "queue": "prototype/BUILD-QUEUE.md"
+}
